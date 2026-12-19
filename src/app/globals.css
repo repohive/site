@@ -26,7 +26,11 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+html {
+  overflow-x: clip;
 }
 
 .font-display {
@@ -48,5 +52,94 @@ code, pre, .font-mono {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* live-hive canvas: responsive node layout driven by the card's own width */
+.hive-card {
+  container-type: inline-size;
+  container-name: hive;
+}
+
+.hive-node {
+  left: var(--hive-x);
+  top: var(--hive-y);
+}
+
+.hive-module {
+  display: block;
+}
+
+.hive-wide-only,
+span.hive-wide-only {
+  display: none;
+}
+
+.hive-edges-wide {
+  display: block;
+}
+
+.hive-edges-compact {
+  display: none;
+}
+
+.hive-graph {
+  height: 370px;
+}
+
+@container hive (max-width: 499px) {
+  .hive-node {
+    left: var(--hive-mx);
+    top: var(--hive-my);
+  }
+
+  .hive-module {
+    display: none;
+  }
+
+  .hive-edges-wide {
+    display: none;
+  }
+
+  .hive-edges-compact {
+    display: block;
+  }
+
+  .hive-graph {
+    height: 350px;
+  }
+}
+
+/* Below the sm breakpoint the module line is hidden in the original design */
+@media (max-width: 639px) {
+  .hive-module {
+    display: none;
+  }
+}
+
+/* architecture flow: HTML steps when the card is narrow, original SVG when wide */
+.arch-card {
+  container-type: inline-size;
+  container-name: arch;
+}
+
+.arch-flow-compact {
+  display: none;
+}
+
+@container arch (max-width: 560px) {
+  .arch-flow-compact {
+    display: block;
+  }
+
+  .arch-flow-wide {
+    display: none;
+  }
+}
+
+@container hive (min-width: 640px) {
+  .hive-wide-only,
+  span.hive-wide-only {
+    display: inline-block;
   }
 }

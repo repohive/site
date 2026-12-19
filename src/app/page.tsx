@@ -252,16 +252,16 @@ export default function HomePage() {
             </div>
 
             <div className="overflow-x-auto rounded-lg border border-[#ddd8cc] bg-[#ffffff]">
-              <table className="w-full text-left border-collapse text-sm">
+              <table className="w-full text-left border-collapse text-[13px] sm:text-sm">
                 <thead>
                   <tr className="border-b border-[#ddd8cc] bg-[#efece4]/70">
-                    <th className="py-3.5 px-5 font-mono text-xs uppercase tracking-wider text-[#52514c]">
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-mono text-xs uppercase tracking-wider text-[#52514c] break-words">
                       Capability
                     </th>
-                    <th className="py-3.5 px-5 font-semibold text-[#141413]">
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-semibold text-[#141413]">
                       Self-Hosted (MIT)
                     </th>
-                    <th className="py-3.5 px-5 font-semibold text-[#141413]">
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-semibold text-[#141413]">
                       RepoHive Cloud
                     </th>
                   </tr>
@@ -269,9 +269,9 @@ export default function HomePage() {
                 <tbody className="divide-y divide-[#ddd8cc]">
                   {COMPARISON.map((row) => (
                     <tr key={row.feature}>
-                      <td className="py-3.5 px-5 font-medium text-[#141413]">{row.feature}</td>
-                      <td className="py-3.5 px-5 text-[#52514c]">{row.selfHosted}</td>
-                      <td className="py-3.5 px-5 text-[#52514c]">{row.cloud}</td>
+                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-medium text-[#141413]">{row.feature}</td>
+                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 text-[#52514c]">{row.selfHosted}</td>
+                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 text-[#52514c]">{row.cloud}</td>
                     </tr>
                   ))}
                 </tbody>

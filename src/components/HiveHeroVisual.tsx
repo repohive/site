@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   CheckCircle2,
   GitBranch,
@@ -22,8 +22,10 @@ type BotNode = {
   status: string;
   pr: string;
   snippet: string[];
-  x: number; // percentage 0..100
-  y: number; // percentage 0..100
+  x: number; // percentage 0..100 (wide card)
+  y: number; // percentage 0..100 (wide card)
+  mx: number; // percentage 0..100 (compact card, < 500px wide)
+  my: number; // percentage 0..100 (compact card, < 500px wide)
   accent: string;
 };
 
@@ -44,6 +46,8 @@ const HIVE_NODES: BotNode[] = [
     ],
     x: 24,
     y: 26,
+    mx: 27,
+    my: 17,
     accent: "#c23e1b",
   },
   {
@@ -62,6 +66,8 @@ const HIVE_NODES: BotNode[] = [
     ],
     x: 76,
     y: 22,
+    mx: 73,
+    my: 17,
     accent: "#0f766e",
   },
   {
@@ -80,6 +86,8 @@ const HIVE_NODES: BotNode[] = [
     ],
     x: 50,
     y: 44,
+    mx: 50,
+    my: 40,
     accent: "#c23e1b",
   },
   {
@@ -98,6 +106,8 @@ const HIVE_NODES: BotNode[] = [
     ],
     x: 80,
     y: 62,
+    mx: 74,
+    my: 63,
     accent: "#0f766e",
   },
   {
@@ -116,6 +126,8 @@ const HIVE_NODES: BotNode[] = [
     ],
     x: 18,
     y: 64,
+    mx: 26,
+    my: 63,
     accent: "#b45309",
   },
   {
@@ -132,8 +144,10 @@ const HIVE_NODES: BotNode[] = [
       "  2. Wire retry policy in temporal workflow",
       "  3. Add unit + integration fixtures",
     ],
-    x: 42,
+    x: 33,
     y: 78,
+    mx: 27,
+    my: 86,
     accent: "#b45309",
   },
   {
@@ -150,8 +164,10 @@ const HIVE_NODES: BotNode[] = [
       "+ cap_drop=['ALL'], mem_limit='2g'",
       "  ✓ 73 passed, 0 failed in 12.4s",
     ],
-    x: 64,
+    x: 70,
     y: 80,
+    mx: 73,
+    my: 86,
     accent: "#0f766e",
   },
 ];
@@ -269,7 +285,7 @@ export function HiveHeroVisual() {
       onPointerMove={handlePointerMove}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={handlePointerLeave}
-      className="relative rounded-xl border border-[#2f2e2a] bg-[#181816] text-[#f7f5f0] overflow-hidden shadow-[0_24px_60px_-24px_rgba(20,20,19,0.55)] select-none"
+      className="hive-card relative rounded-xl border border-[#2f2e2a] bg-[#181816] text-[#f7f5f0] overflow-hidden shadow-[0_24px_60px_-24px_rgba(20,20,19,0.55)] select-none"
       aria-label="Interactive Live Hive Codebase visualization showing 7 autonomous RepoHive bots"
     >
       {/* Subtle architectural dot grid */}
@@ -290,38 +306,49 @@ export function HiveHeroVisual() {
 
       {/* Top terminal bar */}
       <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-[#2c2b27] bg-[#1c1c19]/90 backdrop-blur-xs">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#c9c4b8]">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#c9c4b8] whitespace-nowrap shrink-0">
           <span className="inline-block w-2 h-2 rounded-full bg-[#c23e1b] animate-pulse" />
           <span className="text-[#f7f5f0] font-medium">live-hive</span>
-          <span className="text-[#78756c]">·</span>
-          <span className="hidden sm:inline text-[#9b968a]">monorepo · 142 modules</span>
+          <span className="text-[#9b968a]">·</span>
+          <span className="hive-wide-only text-[#9b968a]">monorepo · 142 modules</span>
         </div>
-        <div className="flex items-center gap-2 text-[11px] font-mono">
-          <span className="px-2 py-0.5 rounded bg-[#0f766e]/20 text-[#5eead4] border border-[#0f766e]/40">
+        <div className="flex items-center gap-2 text-[11px] font-mono whitespace-nowrap shrink-0">
+          <span className="px-2 py-0.5 rounded bg-[#0f766e]/20 text-[#5eead4] border border-[#0f766e]/40 whitespace-nowrap">
             7 bots active
           </span>
-          <span className="hidden sm:inline px-2 py-0.5 rounded bg-[#262522] text-[#c9c4b8] border border-[#34332e]">
+          <span className="hive-wide-only px-2 py-0.5 rounded bg-[#262522] text-[#c9c4b8] border border-[#34332e]">
             sandbox: zero-creds
           </span>
         </div>
       </div>
 
       {/* Interactive Codebase Graph Canvas */}
-      <div className="relative h-[340px] sm:h-[370px] w-full overflow-hidden">
+      <div className="hive-graph relative h-[360px] w-full overflow-hidden">
         <div
           ref={graphLayerRef}
           className="absolute inset-0 will-change-transform"
         >
           {/* SVG dependency edges + animated signal pulses */}
+          {(["wide", "compact"] as const).map((layout) => (
           <svg
+            key={layout}
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            className={
+              "absolute inset-0 w-full h-full pointer-events-none " +
+              (layout === "wide" ? "hive-edges-wide" : "hive-edges-compact")
+            }
             aria-hidden="true"
           >
             {EDGES.map(([fromId, toId], idx) => {
-              const a = byId[fromId];
-              const b = byId[toId];
+              const a =
+                layout === "wide"
+                  ? byId[fromId]
+                  : { x: byId[fromId].mx, y: byId[fromId].my };
+              const b =
+                layout === "wide"
+                  ? byId[toId]
+                  : { x: byId[toId].mx, y: byId[toId].my };
               const isHighlighted = fromId === activeId || toId === activeId;
               return (
                 <g key={fromId + "-" + toId}>
@@ -347,6 +374,7 @@ export function HiveHeroVisual() {
               );
             })}
           </svg>
+          ))}
 
           {/* Codebase module + bot nodes */}
           {HIVE_NODES.map((node) => {
@@ -358,9 +386,16 @@ export function HiveHeroVisual() {
                 onMouseEnter={() => setActiveId(node.id)}
                 onFocus={() => setActiveId(node.id)}
                 onClick={() => setActiveId(node.id)}
-                style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                style={
+                  {
+                    "--hive-x": `${node.x}%`,
+                    "--hive-y": `${node.y}%`,
+                    "--hive-mx": `${node.mx}%`,
+                    "--hive-my": `${node.my}%`,
+                  } as CSSProperties
+                }
                 className={
-                  "group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-left transition-all duration-200 cursor-pointer " +
+                  "hive-node group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-left transition-all duration-200 cursor-pointer " +
                   (isSelected
                     ? "z-20 bg-[#262522] border-[#c23e1b] shadow-[0_0_0_3px_rgba(194,62,27,0.22)] scale-105"
                     : "z-10 bg-[#1e1e1b]/95 border-[#34332e] hover:border-[#8f897c] hover:scale-105")
@@ -379,7 +414,7 @@ export function HiveHeroVisual() {
                   <span className="block font-mono text-[11px] font-semibold leading-tight text-[#f7f5f0] whitespace-nowrap">
                     {node.bot}
                   </span>
-                  <span className="hidden sm:block font-mono text-[10px] leading-tight text-[#a39e93] whitespace-nowrap">
+                  <span className="hive-module font-mono text-[10px] leading-tight text-[#a39e93] whitespace-nowrap">
                     {node.module}
                   </span>
                 </span>
@@ -392,20 +427,26 @@ export function HiveHeroVisual() {
       {/* Live inspection popover footer */}
       <div className="relative z-10 border-t border-[#2c2b27] bg-[#141413]/95 px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 max-w-full">
             <span
               className="inline-block w-2 h-2 rounded-full shrink-0"
               style={{ backgroundColor: activeNode.accent }}
             />
-            <span className="font-mono text-xs font-semibold text-[#f7f5f0]">
+            <span className="font-mono text-xs font-semibold text-[#f7f5f0] whitespace-nowrap shrink-0">
               {activeNode.bot}
             </span>
-            <span className="text-[#6e6b62]">·</span>
-            <span className="font-mono text-xs text-[#c9c4b8] truncate">
-              {activeNode.file}
+            <span className="text-[#9b968a]">·</span>
+            <span className="font-mono text-xs text-[#c9c4b8] break-words min-w-0">
+              {activeNode.file.split("/").map((part, i, arr) => (
+                <span key={i}>
+                  {i > 0 && "/"}
+                  {i > 0 && <wbr />}
+                  {part}
+                </span>
+              ))}
             </span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
             <span className="px-1.5 py-0.5 rounded bg-[#252421] text-[#f7f5f0] border border-[#34332e]">
               {activeNode.diff}
             </span>
@@ -418,7 +459,7 @@ export function HiveHeroVisual() {
 
         <p className="text-xs text-[#c9c4b8] mb-2">{activeNode.action}</p>
 
-        <div className="rounded-md bg-[#1b1b18] border border-[#2c2b27] px-3 py-2 font-mono text-[11px] leading-relaxed overflow-x-auto">
+        <div className="rounded-md bg-[#1b1b18] border border-[#2c2b27] px-3 py-2 font-mono text-[10.5px] sm:text-[11px] leading-relaxed overflow-x-auto">
           {activeNode.snippet.map((line, i) => {
             const color = line.startsWith("+")
               ? "text-[#5eead4]"
@@ -426,16 +467,19 @@ export function HiveHeroVisual() {
                 ? "text-[#fca5a5]"
                 : "text-[#b8b3a6]";
             return (
-              <div key={i} className={color + " whitespace-pre"}>
+              <div key={i} className={color + " whitespace-pre-wrap break-words"}>
                 {line}
               </div>
             );
           })}
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between text-[11px] font-mono text-[#8f897c]">
-          <span>Hover or click any bot to inspect live sandbox activity</span>
-          <span className="text-[#c9c4b8]">{activeNode.pr}</span>
+        <div className="mt-2.5 flex items-start justify-between gap-3 text-[11px] font-mono text-[#8f897c]">
+          <span className="min-w-0">
+            <span className="hidden sm:inline">Hover or click any bot to inspect live sandbox activity</span>
+            <span className="sm:hidden">Tap any bot to inspect live sandbox activity</span>
+          </span>
+          <span className="text-[#c9c4b8] whitespace-nowrap shrink-0">{activeNode.pr}</span>
         </div>
       </div>
     </div>

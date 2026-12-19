@@ -178,7 +178,7 @@ export function AgentShowcase() {
 
         <div>
           <div className="text-xs font-mono text-[#52514c] mb-2">.agents/policy.json</div>
-          <pre className="rounded-lg bg-[#181816] text-[#e8e4da] p-4 text-xs overflow-x-auto leading-relaxed">
+          <pre className="rounded-lg bg-[#181816] text-[#e8e4da] p-3 sm:p-4 text-[11px] sm:text-xs overflow-x-auto leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
             <code>{active.policySnippet}</code>
           </pre>
         </div>

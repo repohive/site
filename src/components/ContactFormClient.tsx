@@ -50,7 +50,7 @@ export function ContactFormClient() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ada Lovelace"
-            className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413]"
+            className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413] placeholder:text-[#52514c] placeholder:opacity-100"
           />
         </label>
         <label className="block space-y-1.5 text-sm">
@@ -61,7 +61,7 @@ export function ContactFormClient() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="ada@company.com"
-            className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413]"
+            className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413] placeholder:text-[#52514c] placeholder:opacity-100"
           />
         </label>
       </div>
@@ -73,7 +73,7 @@ export function ContactFormClient() {
           value={company}
           onChange={(e) => setCompany(e.target.value)}
           placeholder="github.com/your-org"
-          className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413]"
+          className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413] placeholder:text-[#52514c] placeholder:opacity-100"
         />
       </label>
 
@@ -85,7 +85,7 @@ export function ContactFormClient() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your repositories, self-hosting setup, or enterprise requirements..."
-          className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413]"
+          className="w-full rounded-md border border-[#c6bfb0] bg-[#f7f5f0] px-3 py-2 text-sm text-[#141413] placeholder:text-[#52514c] placeholder:opacity-100"
         />
       </label>
 
