@@ -22,22 +22,15 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-          <div
-            style={{
-              width: "48px",
-              height: "48px",
-              borderRadius: "10px",
-              backgroundColor: "#181816",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#C23E1B",
-              fontSize: "26px",
-              fontWeight: 700,
-            }}
-          >
-            ⬡
-          </div>
+          <svg width="56" height="56" viewBox="0 0 32 32">
+            <polygon points="20.43,9.36 23.96,15.49 29.86,15.49 29.86,8.00 23.37,4.26" fill="#181816" />
+            <polygon points="16.00,0.00 9.52,3.74 12.46,8.85 19.54,8.85 22.48,3.74" fill="#181816" />
+            <polygon points="8.63,4.26 2.14,8.00 2.14,15.49 8.04,15.49 11.57,9.36" fill="#181816" />
+            <polygon points="2.14,16.51 2.14,24.00 8.63,27.74 11.57,22.64 8.04,16.51" fill="#181816" />
+            <polygon points="9.52,28.26 16.00,32.00 22.48,28.26 19.54,23.15 12.46,23.15" fill="#181816" />
+            <polygon points="23.37,27.74 29.86,24.00 29.86,16.51 23.96,16.51 20.43,22.64" fill="#181816" />
+            <polygon points="23.04,16.00 19.52,9.90 12.48,9.90 8.96,16.00 12.48,22.10 19.52,22.10" fill="#C23E1B" />
+          </svg>
           <span style={{ fontSize: "30px", fontWeight: 700, letterSpacing: "-0.02em" }}>
             RepoHive
           </span>
