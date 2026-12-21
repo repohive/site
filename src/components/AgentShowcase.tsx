@@ -152,36 +152,54 @@ export function AgentShowcase() {
         })}
       </div>
 
-      <div
-        role="tabpanel"
-        className="lg:col-span-8 rounded-xl border border-line bg-surface p-6 sm:p-8 space-y-6"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-stone pb-4">
-          <h3 className="font-display text-3xl text-ink">{active.name} Agent</h3>
-          <span className="font-mono text-xs px-2.5 py-1 rounded bg-stone text-muted">
-            {active.trigger}
-          </span>
-        </div>
-
-        <p className="text-[15px] text-muted leading-relaxed">{active.summary}</p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div className="rounded-lg border border-line bg-paper p-4">
-            <div className="text-xs font-semibold text-ink mb-1">Inside the sandbox</div>
-            <p className="text-sm text-muted leading-relaxed">{active.sandboxBehavior}</p>
+      {/* All bot panels share one grid cell so the panel height is the tallest bot's
+          height and selecting a bot never shifts the rest of the page */}
+      <div className="lg:col-span-8 grid">
+        {AGENTS.map((agent) => {
+          const isActive = agent.id === active.id;
+          return (
+            <div
+              key={agent.id}
+              role="tabpanel"
+              aria-hidden={!isActive}
+              className={
+                "col-start-1 row-start-1 transition-opacity duration-200 " +
+                (isActive ? "visible opacity-100" : "invisible opacity-0 pointer-events-none")
+              }
+            >
+        <div
+          className="h-full rounded-xl border border-line bg-surface p-6 sm:p-8 space-y-6"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-stone pb-4">
+            <h3 className="font-display text-3xl text-ink">{agent.name} Agent</h3>
+            <span className="font-mono text-xs px-2.5 py-1 rounded bg-stone text-muted">
+              {agent.trigger}
+            </span>
           </div>
-          <div className="rounded-lg border border-line bg-paper p-4">
-            <div className="text-xs font-semibold text-ink mb-1">At the write gate</div>
-            <p className="text-sm text-muted leading-relaxed">{active.writeGateAction}</p>
+
+          <p className="text-[15px] text-muted leading-relaxed">{agent.summary}</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div className="rounded-lg border border-line bg-paper p-4">
+              <div className="text-xs font-semibold text-ink mb-1">Inside the sandbox</div>
+              <p className="text-sm text-muted leading-relaxed">{agent.sandboxBehavior}</p>
+            </div>
+            <div className="rounded-lg border border-line bg-paper p-4">
+              <div className="text-xs font-semibold text-ink mb-1">At the write gate</div>
+              <p className="text-sm text-muted leading-relaxed">{agent.writeGateAction}</p>
+            </div>
+          </div>
+
+          <div>
+            <div className="text-xs font-mono text-muted mb-2">.agents/policy.json</div>
+            <pre className="rounded-lg bg-panel text-panel-fg p-3 sm:p-4 text-[11px] sm:text-xs overflow-x-auto leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+              <code>{agent.policySnippet}</code>
+            </pre>
           </div>
         </div>
-
-        <div>
-          <div className="text-xs font-mono text-muted mb-2">.agents/policy.json</div>
-          <pre className="rounded-lg bg-panel text-panel-fg p-3 sm:p-4 text-[11px] sm:text-xs overflow-x-auto leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
-            <code>{active.policySnippet}</code>
-          </pre>
-        </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
