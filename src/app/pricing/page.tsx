@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { PricingClient } from "@/components/PricingClient";
 
-export const metadata: Metadata = {
-  title: "Pricing",
+export const metadata: Metadata = pageMetadata({
+  title: "Pricing: Self-Hosted Free, Cloud Free, Pro $29 & Team $99",
   description:
-    "Self-host RepoHive free under the MIT license, or use hosted RepoHive Cloud: Free, Pro $29/mo, Team $99/mo, or Enterprise.",
-  alternates: { canonical: "/pricing" },
-  openGraph: {
-    title: "Pricing | RepoHive",
-    description:
-      "Pricing for Self-Hosted RepoHive and RepoHive Cloud Free, Pro, Team, and Enterprise.",
-    url: "/pricing",
-  },
-};
+    "RepoHive pricing: self-host the MIT-licensed core free, or use RepoHive Cloud Free with your own LLM key (BYOK), Pro at $29/mo, Team at $99/mo, or Enterprise.",
+  path: "/pricing",
+});
 
 export default function PricingPage() {
   return (

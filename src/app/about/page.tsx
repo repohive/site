@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "Learn how RepoHive separates untrusted sandbox execution from deterministic GitHub writes.",
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "About RepoHive: Sandboxed GitHub Maintenance Bots",
+  description:
+    "Why RepoHive runs maintenance bots in zero-credential sandboxes and writes to GitHub only through a deterministic Write Gate, on RepoHive Cloud or Self-Hosted.",
+  path: "/about",
+});
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";

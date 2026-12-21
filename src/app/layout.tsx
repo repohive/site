@@ -28,11 +28,11 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "RepoHive — Autonomous Multi-Bot Codebase Maintenance",
+    default: "RepoHive — GitHub Maintenance Bots for Issues, PRs & Dependencies",
     template: "%s | RepoHive",
   },
   description:
-    "A coordinated hive of 7 autonomous bots that triage issues, patch bugs, review PRs, rebase branches, and upgrade dependencies inside zero-credential sandboxes.",
+    "RepoHive puts 7 maintenance bots on your GitHub repos to triage issues, fix bugs, review PRs, rebase branches, and update dependencies. Use RepoHive Cloud or self-host free.",
   alternates: {
     canonical: "/",
   },
@@ -41,15 +41,15 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "RepoHive",
-    title: "RepoHive — Autonomous Multi-Bot Codebase Maintenance",
+    title: "RepoHive — GitHub Maintenance Bots for Issues, PRs & Dependencies",
     description:
-      "Deploy 7 specialized engineering bots inside zero-credential sandboxes with deterministic GitHub Write Gates. Self-host or run in the cloud.",
+      "Maintenance bots that triage issues, fix bugs, review PRs, rebase branches, and update dependencies in zero-credential sandboxes. Use RepoHive Cloud or self-host free.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "RepoHive — Autonomous Multi-Bot Codebase Maintenance",
+    title: "RepoHive — GitHub Maintenance Bots for Issues, PRs & Dependencies",
     description:
-      "7 autonomous bots patrolling your codebase: triage, fix, review, rebase, bump_deps, plan, and build — with zero credentials inside sandboxes.",
+      "Maintenance bots that triage issues, fix bugs, review PRs, rebase branches, and update dependencies in zero-credential sandboxes. Use RepoHive Cloud or self-host free.",
   },
   robots: {
     index: true,

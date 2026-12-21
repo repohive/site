@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Service",
-  description: "Terms governing RepoHive Cloud and the open-source MIT self-hosted distribution.",
-  alternates: { canonical: "/terms" },
-};
+  description:
+    "Terms governing hosted RepoHive Cloud plans and the open-source MIT-licensed RepoHive Self-Hosted distribution.",
+  path: "/terms",
+});
 
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";

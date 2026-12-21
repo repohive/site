@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "How RepoHive handles repository metadata, encrypted BYOK credentials, and telemetry.",
-  alternates: { canonical: "/privacy" },
-};
+  description:
+    "How RepoHive handles GitHub repository metadata, encrypted bring-your-own-key (BYOK) LLM credentials, and telemetry on RepoHive Cloud and Self-Hosted.",
+  path: "/privacy",
+});
 
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";

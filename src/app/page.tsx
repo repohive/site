@@ -5,6 +5,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { AgentShowcase } from "@/components/AgentShowcase";
 import { HiveHeroVisual } from "@/components/HiveHeroVisual";
+import { HeroMeshBackground } from "@/components/HeroMeshBackground";
 import { DOCS_URL, PLATFORM_URL, SITE_URL } from "@/lib/urls";
 
 const HOW_IT_WORKS = [
@@ -137,15 +138,48 @@ const JSON_LD = [
     "@type": "SoftwareApplication",
     name: "RepoHive",
     applicationCategory: "DeveloperApplication",
-    operatingSystem: "Linux, macOS, Docker",
+    operatingSystem: "GitHub / Docker",
     url: SITE_URL,
     description:
       "Autonomous multi-bot engineering maintenance platform with 7 specialized bots operating inside zero-credential sandboxes.",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
+    offers: [
+      {
+        "@type": "Offer",
+        name: "Self-Hosted (Community, MIT)",
+        price: "0",
+        priceCurrency: "USD",
+        url: DOCS_URL + "/self-hosting",
+      },
+      {
+        "@type": "Offer",
+        name: "RepoHive Cloud Free (BYOK)",
+        price: "0",
+        priceCurrency: "USD",
+        url: PLATFORM_URL + "/signup?plan=free",
+      },
+      {
+        "@type": "Offer",
+        name: "RepoHive Cloud Pro",
+        price: "29",
+        priceCurrency: "USD",
+        url: SITE_URL + "/pricing",
+      },
+      {
+        "@type": "Offer",
+        name: "RepoHive Cloud Team",
+        price: "99",
+        priceCurrency: "USD",
+        url: SITE_URL + "/pricing",
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "RepoHive",
+    url: SITE_URL,
+    description:
+      "Maintenance bots for GitHub repositories, available on RepoHive Cloud or as a free MIT-licensed self-hosted deployment.",
   },
   {
     "@context": "https://schema.org",
@@ -172,8 +206,9 @@ export default function HomePage() {
 
       <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero */}
-        <section className="border-b border-line">
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <section className="relative isolate overflow-hidden border-b border-line">
+          <HeroMeshBackground />
+          <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line bg-surface text-xs font-mono text-muted">
                 <span className="w-2 h-2 rounded-full bg-accent" />

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "RepoHive — Autonomous Multi-Bot Codebase Maintenance";
+export const alt = "RepoHive — maintenance bots for your GitHub repos, on RepoHive Cloud or Self-Hosted";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

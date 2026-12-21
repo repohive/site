@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { ContactFormClient } from "@/components/ContactFormClient";
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata: Metadata = pageMetadata({
+  title: "Contact RepoHive: Enterprise, Self-Hosting & Support",
   description:
-    "Reach the RepoHive engineering team for enterprise deployments, VPC sandboxes, or self-hosting support.",
-  alternates: { canonical: "/contact" },
-};
+    "Contact the RepoHive team about Enterprise deployments, private VPC sandboxes, RepoHive Cloud, or self-hosting the open-source MIT core.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
