@@ -25,7 +25,7 @@ export default function PricingPage() {
           </h1>
           <p className="text-base text-muted leading-relaxed">
             Self-Hosted is free under MIT. RepoHive Cloud starts free with your own LLM key.
-            Every plan runs bots in zero-credential sandboxes behind policy-pinned GitHub Write Gates.
+            Cloud plans differ by concurrency, monthly sandbox minutes, private repository access, and which bots are included. Every plan runs bots in zero-credential sandboxes behind policy-pinned GitHub Write Gates.
           </p>
         </div>
         <PricingClient />
