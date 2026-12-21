@@ -1,110 +1,125 @@
-"use client";
-
-import { useState } from "react";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { PLATFORM_URL } from "@/lib/urls";
 
-const PLANS = [
+type Plan = {
+  name: string;
+  badge: string;
+  price: string;
+  unit: string;
+  description: string;
+  cta: string;
+  href: string;
+  external: boolean;
+  featured: boolean;
+  features: string[];
+};
+
+const PLANS: Plan[] = [
   {
     name: "Self-Hosted",
     badge: "MIT Open Source",
-    monthly: 0,
-    yearly: 0,
-    description: "Run the entire RepoHive stack on your own Linux VPS, Oracle Cloud, or Kubernetes cluster.",
-    cta: "Self-Host Guide",
+    price: "$0",
+    unit: "forever",
+    description: "Run the full RepoHive stack, including the console, on your own Linux server with Docker Compose.",
+    cta: "Self-Host Free",
     href: "https://docs.repohive.stashdev.com/self-hosting",
     external: true,
     featured: false,
     features: [
-      "All 7 autonomous bots (triage, fix, review, rebase, bump_deps, plan, build)",
-      "Unlimited repositories & self-dogfooding",
-      "BYOK LLM providers (OpenAI, Anthropic, OpenRouter via LiteLLM)",
-      "Docker, AWS ECS Fargate & E2B sandbox drivers",
-      "PostgreSQL RLS & encrypted secrets at rest",
+      "All 7 bots: triage, fix, review, rebase, bump_deps, plan, build",
+      "Unlimited repositories",
+      "BYOK LLM keys (OpenAI, Anthropic, OpenRouter)",
+      "Your own GitHub App via the setup wizard",
+      "Code and keys stay on your infrastructure",
     ],
   },
   {
-    name: "Team Cloud",
+    name: "Cloud Free",
+    badge: "Hosted",
+    price: "$0",
+    unit: "forever",
+    description: "Hosted RepoHive for public repositories, using your own LLM key.",
+    cta: "Start on RepoHive Cloud",
+    href: PLATFORM_URL + "/signup?plan=free",
+    external: true,
+    featured: false,
+    features: [
+      "Up to 2 public repositories",
+      "Triage, Fix, and Review bots",
+      "BYOK LLM keys",
+      "60 sandbox minutes / month",
+      "7-day log retention",
+    ],
+  },
+  {
+    name: "Cloud Pro",
     badge: "Most Popular",
-    monthly: 49,
-    yearly: 39,
-    description: "Managed micro-sandboxes, instant GitHub App install, and team approval queues.",
-    cta: "Start Free Trial",
-    href: PLATFORM_URL + "/signup?plan=team",
+    price: "$29",
+    unit: "/ workspace / mo",
+    description: "For active maintainers who want private repositories and every maintenance bot.",
+    cta: "Start Pro",
+    href: PLATFORM_URL + "/signup?plan=pro",
     external: true,
     featured: true,
     features: [
-      "Up to 15 connected repositories",
-      "1,000 managed sandbox runs / month",
-      "Real-time SSE log streaming & 1-click PR rollbacks",
-      "Global kill switch, repo pause & approval gates",
-      "Managed model pool or encrypted BYOK",
+      "Up to 10 repositories, including private",
+      "Adds Rebase and Bump Deps",
+      "BYOK LLM keys and live log streaming",
+      "1-click PR rollback and webhook replay",
+      "600 sandbox minutes / month, 30-day logs",
     ],
   },
   {
-    name: "Enterprise",
-    badge: "Dedicated",
-    monthly: 249,
-    yearly: 199,
-    description: "Dedicated VPC workers, custom SLA, SAML SSO, and organization-wide policy templates.",
+    name: "Cloud Team",
+    badge: "Governance",
+    price: "$99",
+    unit: "/ workspace / mo",
+    description: "For engineering teams that need approvals, audit trails, and the Plan and Build bots.",
+    cta: "Start Team",
+    href: PLATFORM_URL + "/signup?plan=team",
+    external: true,
+    featured: false,
+    features: [
+      "Unlimited repositories",
+      "All 7 bots, including Plan and Build",
+      "Human approval gates and global kill switch",
+      "90-day audit trail and RBAC roles",
+      "3,000 sandbox minutes / month",
+    ],
+  },
+  {
+    name: "Cloud Enterprise",
+    badge: "Custom",
+    price: "Custom",
+    unit: "",
+    description: "For regulated organizations that need custom runners, SSO, and audit export.",
     cta: "Talk to Engineering",
     href: "/contact",
     external: false,
     featured: false,
     features: [
-      "Unlimited repositories & dedicated Temporal workers",
-      "Custom egress allowlists & air-gapped runner support",
-      "Audit log export & SOC2 compliance package",
-      "Custom 20-gate feature entitlements & beta flags",
-      "Priority Slack & engineering support",
+      "Custom ECS or self-hosted runners (beta)",
+      "SAML SSO and SCIM",
+      "365-day audit export",
+      "Custom concurrency and SLA",
     ],
   },
 ];
 
 export function PricingClient() {
-  const [annual, setAnnual] = useState(true);
-
   return (
     <div className="space-y-12">
-      <div className="flex items-center justify-center gap-3">
-        <span className={annual ? "text-sm text-[#52514c]" : "text-sm font-semibold text-[#141413]"}>
-          Monthly
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={annual}
-          aria-label="Toggle annual billing"
-          onClick={() => setAnnual((v) => !v)}
-          className="relative inline-flex h-6 w-11 items-center rounded-full bg-[#181816] transition-colors cursor-pointer"
-        >
-          <span
-            className={
-              "inline-block h-4 w-4 transform rounded-full bg-[#f7f5f0] transition-transform " +
-              (annual ? "translate-x-6" : "translate-x-1")
-            }
-          />
-        </button>
-        <span className={annual ? "text-sm font-semibold text-[#141413]" : "text-sm text-[#52514c]"}>
-          Annual{" "}
-          <span className="ml-1 font-mono text-xs px-1.5 py-0.5 rounded bg-[#c23e1b]/10 text-[#c23e1b]">
-            Save 20%
-          </span>
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {PLANS.map((plan) => {
-          const price = annual ? plan.yearly : plan.monthly;
           return (
             <article
               key={plan.name}
               className={
                 "rounded-xl border p-7 flex flex-col justify-between gap-6 " +
                 (plan.featured
-                  ? "border-[#181816] bg-[#181816] text-[#f7f5f0] shadow-lg"
-                  : "border-[#ddd8cc] bg-[#ffffff] text-[#141413]")
+                  ? "border-panel bg-panel text-panel-fg shadow-lg"
+                  : "border-line bg-surface text-ink")
               }
             >
               <div className="space-y-4">
@@ -114,8 +129,8 @@ export function PricingClient() {
                     className={
                       "font-mono text-[11px] px-2 py-0.5 rounded " +
                       (plan.featured
-                        ? "bg-[#c23e1b] text-[#f7f5f0]"
-                        : "bg-[#efece4] text-[#52514c]")
+                        ? "bg-accent text-white"
+                        : "bg-stone text-muted")
                     }
                   >
                     {plan.badge}
@@ -123,13 +138,13 @@ export function PricingClient() {
                 </div>
 
                 <div className="flex items-baseline gap-1">
-                  <span className="font-display text-5xl tracking-tight">${price}</span>
-                  <span className={plan.featured ? "text-xs text-[#b8b3a6]" : "text-xs text-[#52514c]"}>
-                    {price === 0 ? "forever" : "/ workspace / mo"}
+                  <span className="font-display text-5xl tracking-tight">{plan.price}</span>
+                  <span className={plan.featured ? "text-xs text-panel-muted" : "text-xs text-muted"}>
+                    {plan.unit}
                   </span>
                 </div>
 
-                <p className={plan.featured ? "text-sm text-[#c9c4b8]" : "text-sm text-[#52514c]"}>
+                <p className={plan.featured ? "text-sm text-panel-muted" : "text-sm text-muted"}>
                   {plan.description}
                 </p>
 
@@ -139,7 +154,7 @@ export function PricingClient() {
                       <Check
                         className={
                           "w-4 h-4 shrink-0 mt-0.5 " +
-                          (plan.featured ? "text-[#5eead4]" : "text-[#0f766e]")
+                          (plan.featured ? "text-ok-bright" : "text-ok")
                         }
                       />
                       <span>{f}</span>
@@ -154,8 +169,8 @@ export function PricingClient() {
                   className={
                     "block text-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors " +
                     (plan.featured
-                      ? "bg-[#c23e1b] text-[#f7f5f0] hover:bg-[#a63315]"
-                      : "bg-[#181816] text-[#f7f5f0] hover:bg-[#c23e1b]")
+                      ? "bg-accent text-white hover:bg-accent-hover"
+                      : "bg-contrast text-contrast-fg hover:bg-accent")
                   }
                 >
                   {plan.cta}
@@ -163,7 +178,7 @@ export function PricingClient() {
               ) : (
                 <Link
                   href={plan.href}
-                  className="block text-center px-4 py-2.5 rounded-md text-sm font-medium bg-[#181816] text-[#f7f5f0] hover:bg-[#c23e1b] transition-colors"
+                  className="block text-center px-4 py-2.5 rounded-md text-sm font-medium bg-contrast text-contrast-fg hover:bg-accent transition-colors"
                 >
                   {plan.cta}
                 </Link>

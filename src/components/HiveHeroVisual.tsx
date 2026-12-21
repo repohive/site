@@ -285,7 +285,7 @@ export function HiveHeroVisual() {
       onPointerMove={handlePointerMove}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={handlePointerLeave}
-      className="hive-card relative rounded-xl border border-[#2f2e2a] bg-[#181816] text-[#f7f5f0] overflow-hidden shadow-[0_24px_60px_-24px_rgba(20,20,19,0.55)] select-none"
+      className="hive-card relative rounded-xl border border-panel-line bg-panel text-panel-fg overflow-hidden shadow-[0_24px_60px_-24px_rgba(20,20,19,0.55)] select-none"
       aria-label="Interactive Live Hive Codebase visualization showing 7 autonomous RepoHive bots"
     >
       {/* Subtle architectural dot grid */}
@@ -305,18 +305,18 @@ export function HiveHeroVisual() {
       />
 
       {/* Top terminal bar */}
-      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-[#2c2b27] bg-[#1c1c19]/90 backdrop-blur-xs">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#c9c4b8] whitespace-nowrap shrink-0">
-          <span className="inline-block w-2 h-2 rounded-full bg-[#c23e1b] animate-pulse" />
-          <span className="text-[#f7f5f0] font-medium">live-hive</span>
-          <span className="text-[#9b968a]">·</span>
-          <span className="hive-wide-only text-[#9b968a]">monorepo · 142 modules</span>
+      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-panel-line bg-panel-raised/90 backdrop-blur-xs">
+        <div className="flex items-center gap-2 text-xs font-mono text-panel-muted whitespace-nowrap shrink-0">
+          <span className="inline-block w-2 h-2 rounded-full bg-accent animate-pulse" />
+          <span className="text-panel-fg font-medium">live-hive</span>
+          <span className="text-panel-faint">·</span>
+          <span className="hive-wide-only text-panel-faint">monorepo · 142 modules</span>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-mono whitespace-nowrap shrink-0">
-          <span className="px-2 py-0.5 rounded bg-[#0f766e]/20 text-[#5eead4] border border-[#0f766e]/40 whitespace-nowrap">
+          <span className="px-2 py-0.5 rounded bg-ok/20 text-ok-bright border border-ok/40 whitespace-nowrap">
             7 bots active
           </span>
-          <span className="hive-wide-only px-2 py-0.5 rounded bg-[#262522] text-[#c9c4b8] border border-[#34332e]">
+          <span className="hive-wide-only px-2 py-0.5 rounded bg-panel-raised text-panel-muted border border-panel-line">
             sandbox: zero-creds
           </span>
         </div>
@@ -397,13 +397,13 @@ export function HiveHeroVisual() {
                 className={
                   "hive-node group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-left transition-all duration-200 cursor-pointer " +
                   (isSelected
-                    ? "z-20 bg-[#262522] border-[#c23e1b] shadow-[0_0_0_3px_rgba(194,62,27,0.22)] scale-105"
-                    : "z-10 bg-[#1e1e1b]/95 border-[#34332e] hover:border-[#8f897c] hover:scale-105")
+                    ? "z-20 bg-panel-raised border-accent shadow-[0_0_0_3px_rgba(194,62,27,0.22)] scale-105"
+                    : "z-10 bg-panel-raised/95 border-panel-line hover:border-panel-faint hover:scale-105")
                 }
                 aria-label={`${node.bot} working on ${node.module}`}
               >
                 <span
-                  className="flex items-center justify-center w-6 h-6 rounded-md shrink-0 text-[#f7f5f0]"
+                  className="flex items-center justify-center w-6 h-6 rounded-md shrink-0 text-panel-fg"
                   style={{
                     backgroundColor: isSelected ? node.accent : "#2a2926",
                   }}
@@ -411,10 +411,10 @@ export function HiveHeroVisual() {
                   <BotIcon id={node.id} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-mono text-[11px] font-semibold leading-tight text-[#f7f5f0] whitespace-nowrap">
+                  <span className="block font-mono text-[11px] font-semibold leading-tight text-panel-fg whitespace-nowrap">
                     {node.bot}
                   </span>
-                  <span className="hive-module font-mono text-[10px] leading-tight text-[#a39e93] whitespace-nowrap">
+                  <span className="hive-module font-mono text-[10px] leading-tight text-panel-faint whitespace-nowrap">
                     {node.module}
                   </span>
                 </span>
@@ -425,18 +425,18 @@ export function HiveHeroVisual() {
       </div>
 
       {/* Live inspection popover footer */}
-      <div className="relative z-10 border-t border-[#2c2b27] bg-[#141413]/95 px-4 py-3.5">
+      <div className="relative z-10 border-t border-panel-line bg-panel/95 px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2 min-w-0 max-w-full">
             <span
               className="inline-block w-2 h-2 rounded-full shrink-0"
               style={{ backgroundColor: activeNode.accent }}
             />
-            <span className="font-mono text-xs font-semibold text-[#f7f5f0] whitespace-nowrap shrink-0">
+            <span className="font-mono text-xs font-semibold text-panel-fg whitespace-nowrap shrink-0">
               {activeNode.bot}
             </span>
-            <span className="text-[#9b968a]">·</span>
-            <span className="font-mono text-xs text-[#c9c4b8] break-words min-w-0">
+            <span className="text-panel-faint">·</span>
+            <span className="font-mono text-xs text-panel-muted break-words min-w-0">
               {activeNode.file.split("/").map((part, i, arr) => (
                 <span key={i}>
                   {i > 0 && "/"}
@@ -447,25 +447,25 @@ export function HiveHeroVisual() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <span className="px-1.5 py-0.5 rounded bg-[#252421] text-[#f7f5f0] border border-[#34332e]">
+            <span className="px-1.5 py-0.5 rounded bg-panel-raised text-panel-fg border border-panel-line">
               {activeNode.diff}
             </span>
-            <span className="inline-flex items-center gap-1 text-[#5eead4]">
+            <span className="inline-flex items-center gap-1 text-ok-bright">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {activeNode.status}
             </span>
           </div>
         </div>
 
-        <p className="text-xs text-[#c9c4b8] mb-2">{activeNode.action}</p>
+        <p className="text-xs text-panel-muted mb-2">{activeNode.action}</p>
 
-        <div className="rounded-md bg-[#1b1b18] border border-[#2c2b27] px-3 py-2 font-mono text-[10.5px] sm:text-[11px] leading-relaxed overflow-x-auto">
+        <div className="rounded-md bg-panel border border-panel-line px-3 py-2 font-mono text-[10.5px] sm:text-[11px] leading-relaxed overflow-x-auto">
           {activeNode.snippet.map((line, i) => {
             const color = line.startsWith("+")
-              ? "text-[#5eead4]"
+              ? "text-ok-bright"
               : line.startsWith("-")
                 ? "text-[#fca5a5]"
-                : "text-[#b8b3a6]";
+                : "text-panel-muted";
             return (
               <div key={i} className={color + " whitespace-pre-wrap break-words"}>
                 {line}
@@ -474,12 +474,12 @@ export function HiveHeroVisual() {
           })}
         </div>
 
-        <div className="mt-2.5 flex items-start justify-between gap-3 text-[11px] font-mono text-[#8f897c]">
+        <div className="mt-2.5 flex items-start justify-between gap-3 text-[11px] font-mono text-panel-faint">
           <span className="min-w-0">
             <span className="hidden sm:inline">Hover or click any bot to inspect live sandbox activity</span>
             <span className="sm:hidden">Tap any bot to inspect live sandbox activity</span>
           </span>
-          <span className="text-[#c9c4b8] whitespace-nowrap shrink-0">{activeNode.pr}</span>
+          <span className="text-panel-muted whitespace-nowrap shrink-0">{activeNode.pr}</span>
         </div>
       </div>
     </div>

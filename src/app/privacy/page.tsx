@@ -11,14 +11,14 @@ import { PublicFooter } from "@/components/PublicFooter";
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#141413]">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
       <PublicHeader />
-      <main className="flex-1 mx-auto max-w-3xl px-6 py-16 space-y-8">
-        <header className="space-y-2 border-b border-[#ddd8cc] pb-6">
+      <main id="main-content" tabIndex={-1} className="flex-1 mx-auto max-w-3xl px-6 py-16 space-y-8">
+        <header className="space-y-2 border-b border-line pb-6">
           <h1 className="font-display text-5xl">Privacy Policy</h1>
-          <p className="font-mono text-xs text-[#52514c]">Effective December 18, 2026</p>
+          <p className="font-mono text-xs text-muted">Effective December 18, 2026</p>
         </header>
-        <section className="space-y-4 text-sm text-[#52514c] leading-relaxed">
+        <section className="space-y-4 text-sm text-muted leading-relaxed">
           <p>
             RepoHive collects only the account details, GitHub installation metadata, encrypted
             workspace credentials, and run telemetry required to operate your autonomous maintenance

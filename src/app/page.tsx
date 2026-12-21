@@ -7,6 +7,29 @@ import { AgentShowcase } from "@/components/AgentShowcase";
 import { HiveHeroVisual } from "@/components/HiveHeroVisual";
 import { DOCS_URL, PLATFORM_URL, SITE_URL } from "@/lib/urls";
 
+const HOW_IT_WORKS = [
+  {
+    num: "01",
+    title: "Connect GitHub",
+    body: "Install the RepoHive GitHub App on the repositories you want maintained, on Cloud or on your own server.",
+  },
+  {
+    num: "02",
+    title: "Add .agents/ by pull request",
+    body: "The setup wizard opens a pull request with .agents/environment.json and .agents/policy.json, so you review the rules before anything runs.",
+  },
+  {
+    num: "03",
+    title: "Trigger a bot",
+    body: "Open an issue for triage, or comment /repohive fix, /repohive review, /repohive rebase, or /repohive bump-deps.",
+  },
+  {
+    num: "04",
+    title: "Review the result",
+    body: "The bot runs your test commands in a sandbox, and the write gate posts a comment, a review, or a pull request for you to approve.",
+  },
+];
+
 const GUARANTEES = [
   {
     num: "01",
@@ -32,48 +55,71 @@ const GUARANTEES = [
 
 const COMPARISON = [
   {
-    feature: "Setup time",
-    selfHosted: "2 minutes via 1-click GitHub App Manifest",
-    cloud: "60 seconds via hosted GitHub App install",
+    feature: "Best for",
+    cloud: "Developers and teams who want bots running without operating servers",
+    selfHosted: "Teams that want code and keys on their own infrastructure",
   },
   {
-    feature: "Sandbox execution",
-    selfHosted: "Docker Compose or your own AWS ECS Fargate / E2B",
-    cloud: "Managed isolated micro-sandboxes with egress allowlists",
+    feature: "Setup",
+    cloud: "Sign up, install the hosted RepoHive GitHub App, add your LLM key",
+    selfHosted: "Linux server with Docker Compose, HTTPS, and your own GitHub App",
   },
   {
-    feature: "LLM keys & routing",
-    selfHosted: "BYOK (OpenAI, Anthropic, OpenRouter via LiteLLM)",
-    cloud: "Managed model pool or encrypted BYOK",
+    feature: "Where it runs",
+    cloud: "Hosted by RepoHive",
+    selfHosted: "Your server: Postgres, Temporal, API, worker, and console",
   },
   {
-    feature: "Self-dogfooding bots",
-    selfHosted: "Included — 1-click deploy to your own repo",
-    cloud: "Included across connected repos",
+    feature: "Code & keys",
+    cloud: "Stored in RepoHive's hosted Postgres with tenant isolation and encryption",
+    selfHosted: "Stay in your own Postgres",
   },
   {
-    feature: "Database isolation",
-    selfHosted: "Single-tenant or multi-tenant Postgres with RLS",
-    cloud: "Managed Postgres with enforced tenant RLS",
+    feature: "LLM billing",
+    cloud: "Bring your own OpenAI, Anthropic, or OpenRouter key",
+    selfHosted: "Bring your own OpenAI, Anthropic, or OpenRouter key",
+  },
+  {
+    feature: "Bots",
+    cloud: "Depends on plan: Free includes triage, fix, and review",
+    selfHosted: "All 7 bots",
+  },
+  {
+    feature: "Price",
+    cloud: "Free plan, then Pro $29/mo or Team $99/mo",
+    selfHosted: "Free, MIT license",
+  },
+  {
+    feature: "Console",
+    cloud: "platform.repohive.stashdev.com",
+    selfHosted: "Your own domain",
   },
 ];
 
 const FAQS = [
   {
-    q: "Do I have to edit .env files or create GitHub Apps manually?",
-    a: "No. Sign in to the platform console and open the Guided Setup Wizard. For self-hosted instances, a single click registers a pre-configured GitHub App via GitHub's App Manifest flow and saves encrypted credentials straight into Postgres.",
+    q: "What is the difference between RepoHive Cloud and Self-Hosted?",
+    a: "They run the same bots, sandboxes, and policy engine. On RepoHive Cloud we host everything and you sign in at platform.repohive.stashdev.com. Self-Hosted runs the same MIT-licensed stack, including the console, on your own server.",
+  },
+  {
+    q: "Do I need to run a server?",
+    a: "Not on RepoHive Cloud. To self-host, you need a Linux server with Docker, a domain, and HTTPS. The console's Guided Setup Wizard then registers your GitHub App.",
+  },
+  {
+    q: "Which LLM keys work?",
+    a: "RepoHive uses your own key (BYOK) from OpenAI, Anthropic, or OpenRouter. Keys are encrypted at rest, and you choose the default model in the console.",
   },
   {
     q: "How do I activate bots on my repository without writing JSON by hand?",
-    a: "Step 3 of the Guided Setup Wizard lets you pick a repository, toggle any of the 7 bots, select a stack preset (Python/uv, Node/pnpm, Go, Rust, or custom), preview the exact .agents/policy.json diff, and open a setup PR in one click.",
+    a: "The Guided Setup Wizard lets you pick a repository, toggle bots, select a stack preset, preview the generated .agents/policy.json, and open a setup pull request.",
   },
   {
     q: "Can a malicious pull request modify .agents/policy.json to auto-merge itself?",
-    a: "No. RepoHive always loads .agents/policy.json and .agents/environment.json from the trusted base commit SHA, and defaults to denying modifications to .agents/** and .github/workflows/**.",
+    a: "No. RepoHive always loads .agents/policy.json and .agents/environment.json from the trusted base commit SHA, and path deny rules block changes to protected paths such as .agents/** and .github/**.",
   },
   {
-    q: "Can I use RepoHive to maintain RepoHive itself (self-dogfooding)?",
-    a: "Yes. Flip the Self-Dogfood toggle in the Guided Setup Wizard and RepoHive will generate and open a PR with .agents/ configuration on your chosen repo immediately.",
+    q: "Can bots merge on their own?",
+    a: "Only if you configure auto-merge in .agents/policy.json for specific authors and paths. Otherwise every change lands as a pull request or comment for you to review.",
   },
 ];
 
@@ -117,63 +163,63 @@ const JSON_LD = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#141413]">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <PublicHeader />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero */}
-        <section className="border-b border-[#ddd8cc]">
+        <section className="border-b border-line">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#ddd8cc] bg-[#ffffff] text-xs font-mono text-[#52514c]">
-                <span className="w-2 h-2 rounded-full bg-[#c23e1b]" />
-                7-bot autonomous hive · MIT self-hosted &amp; cloud
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line bg-surface text-xs font-mono text-muted">
+                <span className="w-2 h-2 rounded-full bg-accent" />
+                Open-core · RepoHive Cloud &amp; Self-Hosted (MIT)
               </div>
 
-              <h1 className="font-display text-5xl sm:text-6xl leading-[1.03] tracking-tight text-[#141413]">
-                Small autonomous bots keeping your{" "}
-                <span className="italic text-[#c23e1b]">entire codebase</span> green.
+              <h1 className="font-display text-5xl sm:text-6xl leading-[1.03] tracking-tight text-ink">
+                Maintenance bots for your{" "}
+                <span className="italic text-accent">GitHub repos</span>.
               </h1>
 
-              <p className="text-base sm:text-lg text-[#52514c] leading-relaxed max-w-xl">
-                RepoHive dispatches a coordinated hive of 7 specialized bots to triage issues,
-                patch bugs, review pull requests, rebase stale branches, and upgrade dependencies
-                inside zero-credential sandboxes—while every GitHub write passes through a
-                deterministic policy gate.
+              <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+                RepoHive puts a team of maintenance bots on your repositories. They triage issues,
+                fix bugs, review pull requests, rebase stale branches, and update dependencies.
+                Every change is tested in a sandbox and lands as a pull request you approve.
+                Use it on RepoHive Cloud in minutes, or run the same MIT-licensed stack on your own server.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
-                  href={PLATFORM_URL + "/signup"}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-[#181816] text-[#f7f5f0] text-sm font-medium hover:bg-[#c23e1b] transition-colors"
+                  href={PLATFORM_URL}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-contrast text-contrast-fg text-sm font-medium hover:bg-accent hover:text-white transition-colors"
                 >
-                  Deploy your Hive
+                  Start on RepoHive Cloud
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <a
-                  href={DOCS_URL}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-[#c6bfb0] bg-[#ffffff] text-[#141413] text-sm font-medium hover:border-[#181816] transition-colors"
+                  href={DOCS_URL + "/self-hosting"}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-line-strong bg-surface text-ink text-sm font-medium hover:border-ink transition-colors"
                 >
                   <Terminal className="w-4 h-4" />
-                  Read the docs
+                  Self-Host Free
                 </a>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-[#52514c]">
+              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-muted">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#0f766e]" />
+                  <Check className="w-3.5 h-3.5 text-ok" />
                   Zero creds inside containers
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#0f766e]" />
+                  <Check className="w-3.5 h-3.5 text-ok" />
                   1-click GitHub App setup
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#0f766e]" />
+                  <Check className="w-3.5 h-3.5 text-ok" />
                   1-click PR rollbacks
                 </span>
               </div>
@@ -185,20 +231,41 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 7-Bot Hive Showcase */}
-        <section id="agents" className="border-b border-[#ddd8cc] py-16 sm:py-24">
+        {/* How it works */}
+        <section id="how-it-works" className="border-b border-line py-16 sm:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
             <div className="max-w-2xl space-y-3">
-              <div className="font-mono text-xs uppercase tracking-wider text-[#c23e1b]">
+              <div className="font-mono text-xs uppercase tracking-wider text-accent">How it works</div>
+              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-ink">
+                From GitHub install to your first bot pull request.
+              </h2>
+            </div>
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {HOW_IT_WORKS.map((step) => (
+                <li key={step.num} className="rounded-lg border border-line bg-surface p-6 space-y-2.5">
+                  <div className="font-mono text-xs text-accent font-semibold">{step.num}</div>
+                  <h3 className="font-semibold text-base text-ink">{step.title}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 7-Bot Hive Showcase */}
+        <section id="agents" className="border-b border-line py-16 sm:py-24">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
+            <div className="max-w-2xl space-y-3">
+              <div className="font-mono text-xs uppercase tracking-wider text-accent">
                 The 7-Bot Hive
               </div>
-              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-[#141413]">
+              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-ink">
                 Seven specialists. One deterministic Write Gate.
               </h2>
-              <p className="text-base text-[#52514c] leading-relaxed">
+              <p className="text-base text-muted leading-relaxed">
                 Each bot runs in an ephemeral sandbox with strict file allowlists and verification
-                commands pinned to <code className="font-mono text-xs bg-[#efece4] px-1.5 py-0.5 rounded">base_sha</code>.
-                Toggle any subset per repository from the console or <code className="font-mono text-xs bg-[#efece4] px-1.5 py-0.5 rounded">.agents/policy.json</code>.
+                commands pinned to <code className="font-mono text-xs bg-stone px-1.5 py-0.5 rounded">base_sha</code>.
+                Toggle any subset per repository from the console or <code className="font-mono text-xs bg-stone px-1.5 py-0.5 rounded">.agents/policy.json</code>.
               </p>
             </div>
             <AgentShowcase />
@@ -206,17 +273,17 @@ export default function HomePage() {
         </section>
 
         {/* Security Architecture */}
-        <section id="architecture" className="border-b border-[#ddd8cc] bg-[#efece4]/60 py-16 sm:py-24">
+        <section id="architecture" className="border-b border-line bg-stone/60 py-16 sm:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
             <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#c23e1b]">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent">
                 <Lock className="w-3.5 h-3.5" />
                 Defense-in-Depth Architecture
               </div>
-              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-[#141413]">
+              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-ink">
                 Untrusted code never touches a GitHub token.
               </h2>
-              <p className="text-base text-[#52514c] leading-relaxed">
+              <p className="text-base text-muted leading-relaxed">
                 Import-boundary contracts enforced in CI guarantee that agent loops, LLM routers,
                 and sandbox runners cannot even import the GitHub writer package.
               </p>
@@ -228,50 +295,87 @@ export default function HomePage() {
               {GUARANTEES.map((g) => (
                 <article
                   key={g.num}
-                  className="rounded-lg border border-[#ddd8cc] bg-[#ffffff] p-6 space-y-2.5"
+                  className="rounded-lg border border-line bg-surface p-6 space-y-2.5"
                 >
-                  <div className="font-mono text-xs text-[#c23e1b] font-semibold">{g.num}</div>
-                  <h3 className="font-semibold text-base text-[#141413]">{g.title}</h3>
-                  <p className="text-sm text-[#52514c] leading-relaxed">{g.body}</p>
+                  <div className="font-mono text-xs text-accent font-semibold">{g.num}</div>
+                  <h3 className="font-semibold text-base text-ink">{g.title}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{g.body}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Self-Hosted vs Cloud Comparison */}
-        <section className="border-b border-[#ddd8cc] py-16 sm:py-24">
+        {/* Cloud vs Self-Hosted */}
+        <section id="deployment" className="border-b border-line py-16 sm:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
             <div className="max-w-2xl space-y-3">
-              <div className="font-mono text-xs uppercase tracking-wider text-[#c23e1b]">
-                Deployment Modes
+              <div className="font-mono text-xs uppercase tracking-wider text-accent">
+                Two ways to run RepoHive
               </div>
-              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-[#141413]">
-                Self-host on your own VPS, or run on RepoHive Cloud.
+              <h2 className="font-display text-4xl sm:text-5xl tracking-tight text-ink">
+                RepoHive Cloud or Self-Hosted. Same bots, same guardrails.
               </h2>
+              <p className="text-base text-muted leading-relaxed">
+                The console at platform.repohive.stashdev.com is the hosted RepoHive Cloud console.
+                Self-hosters run that same console on their own server.
+              </p>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-[#ddd8cc] bg-[#ffffff]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <article className="rounded-xl border border-ink bg-surface p-6 sm:p-7 flex flex-col gap-4">
+                <div className="font-mono text-xs uppercase tracking-wider text-accent">Hosted</div>
+                <h3 className="font-display text-3xl text-ink">RepoHive Cloud</h3>
+                <p className="text-sm text-muted leading-relaxed">
+                  Nothing to deploy. Sign in, install the GitHub App, add your own LLM key, and merge
+                  the setup pull request that adds <code className="font-mono text-xs bg-stone px-1.5 py-0.5 rounded">.agents/</code> to your repo.
+                </p>
+                <a
+                  href={PLATFORM_URL}
+                  className="mt-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-contrast text-contrast-fg text-sm font-medium hover:bg-accent hover:text-white transition-colors"
+                >
+                  Start on RepoHive Cloud
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </article>
+              <article className="rounded-xl border border-line bg-surface p-6 sm:p-7 flex flex-col gap-4">
+                <div className="font-mono text-xs uppercase tracking-wider text-accent">MIT license</div>
+                <h3 className="font-display text-3xl text-ink">RepoHive Self-Hosted</h3>
+                <p className="text-sm text-muted leading-relaxed">
+                  Run the full stack on your own Linux server with Docker Compose. Your code, GitHub
+                  App keys, and LLM keys stay on your infrastructure.
+                </p>
+                <a
+                  href={DOCS_URL + "/self-hosting"}
+                  className="mt-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-line-strong text-ink text-sm font-medium hover:border-ink transition-colors"
+                >
+                  <Terminal className="w-4 h-4" />
+                  Self-Host Free
+                </a>
+              </article>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-line bg-surface">
               <table className="w-full text-left border-collapse text-[13px] sm:text-sm">
                 <thead>
-                  <tr className="border-b border-[#ddd8cc] bg-[#efece4]/70">
-                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-mono text-xs uppercase tracking-wider text-[#52514c] break-words">
-                      Capability
+                  <tr className="border-b border-line bg-stone/70">
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-mono text-xs uppercase tracking-wider text-muted break-words">
+                      Compare
                     </th>
-                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-semibold text-[#141413]">
-                      Self-Hosted (MIT)
-                    </th>
-                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-semibold text-[#141413]">
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-semibold text-ink">
                       RepoHive Cloud
+                    </th>
+                    <th className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-semibold text-ink">
+                      Self-Hosted (MIT)
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ddd8cc]">
+                <tbody className="divide-y divide-line">
                   {COMPARISON.map((row) => (
                     <tr key={row.feature}>
-                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-medium text-[#141413]">{row.feature}</td>
-                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 text-[#52514c]">{row.selfHosted}</td>
-                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 text-[#52514c]">{row.cloud}</td>
+                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 font-medium text-ink">{row.feature}</td>
+                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 text-muted">{row.cloud}</td>
+                      <td className="py-3 px-2.5 sm:py-3.5 sm:px-5 text-muted">{row.selfHosted}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -281,22 +385,22 @@ export default function HomePage() {
         </section>
 
         {/* FAQ */}
-        <section className="border-b border-[#ddd8cc] bg-[#efece4]/50 py-16 sm:py-24">
+        <section className="border-b border-line bg-stone/50 py-16 sm:py-24">
           <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
             <div className="space-y-2">
-              <div className="font-mono text-xs uppercase tracking-wider text-[#c23e1b]">
+              <div className="font-mono text-xs uppercase tracking-wider text-accent">
                 Frequently Asked Questions
               </div>
-              <h2 className="font-display text-4xl tracking-tight text-[#141413]">
+              <h2 className="font-display text-4xl tracking-tight text-ink">
                 How teams adopt RepoHive safely.
               </h2>
             </div>
 
-            <div className="divide-y divide-[#ddd8cc] border-y border-[#ddd8cc]">
+            <div className="divide-y divide-line border-y border-line">
               {FAQS.map((item) => (
                 <article key={item.q} className="py-6 space-y-2">
-                  <h3 className="font-semibold text-base text-[#141413]">{item.q}</h3>
-                  <p className="text-sm text-[#52514c] leading-relaxed">{item.a}</p>
+                  <h3 className="font-semibold text-base text-ink">{item.q}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{item.a}</p>
                 </article>
               ))}
             </div>
@@ -304,26 +408,31 @@ export default function HomePage() {
         </section>
 
         {/* Final CTA */}
-        <section className="bg-[#181816] text-[#f7f5f0] py-16 sm:py-20">
+        <section className="bg-panel text-panel-fg py-16 sm:py-20">
           <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center space-y-6">
             <h2 className="font-display text-4xl sm:text-5xl tracking-tight">
               Put the Hive to work on your repositories today.
             </h2>
-            <p className="text-sm sm:text-base text-[#c9c4b8] max-w-2xl mx-auto leading-relaxed">
-              Start in dry-run mode to inspect proposed diffs with zero writes, or enable
-              policy-gated PRs in under two minutes.
+            <p className="text-sm sm:text-base text-panel-muted max-w-2xl mx-auto leading-relaxed">
+              Start on RepoHive Cloud, or self-host the MIT-licensed stack on your own server.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <a
-                href={PLATFORM_URL + "/signup"}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-[#c23e1b] text-[#f7f5f0] text-sm font-medium hover:bg-[#a63315] transition-colors"
+                href={PLATFORM_URL}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
               >
-                Open Platform Console
+                Start on RepoHive Cloud
                 <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href={DOCS_URL + "/self-hosting"}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-panel-line text-panel-fg text-sm font-medium hover:border-panel-fg transition-colors"
+              >
+                Self-Host Free
               </a>
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-[#3a3934] text-[#f7f5f0] text-sm font-medium hover:border-[#f7f5f0] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-md text-panel-muted text-sm font-medium hover:text-panel-fg transition-colors"
               >
                 View Pricing
               </Link>

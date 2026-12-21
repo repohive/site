@@ -12,17 +12,17 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#141413]">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
       <PublicHeader />
-      <main className="flex-1 max-w-3xl mx-auto w-full px-5 sm:px-8 py-16 sm:py-24 space-y-10">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-3xl mx-auto w-full px-5 sm:px-8 py-16 sm:py-24 space-y-10">
         <div className="space-y-3">
-          <div className="font-mono text-xs uppercase tracking-wider text-[#c23e1b]">
+          <div className="font-mono text-xs uppercase tracking-wider text-accent">
             Contact
           </div>
-          <h1 className="font-display text-5xl tracking-tight text-[#141413]">
+          <h1 className="font-display text-5xl tracking-tight text-ink">
             Talk to the RepoHive team.
           </h1>
-          <p className="text-base text-[#52514c] leading-relaxed">
+          <p className="text-base text-muted leading-relaxed">
             Questions about self-hosting on your own cloud, dedicated Temporal workers, or custom
             policy guardrails? Send us a note directly.
           </p>

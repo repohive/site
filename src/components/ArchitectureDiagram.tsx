@@ -2,28 +2,28 @@ const ARCH_STEPS = [
   {
     title: "1. GitHub Webhook Event",
     detail: "issue_comment (/fix) · pull_request · check_suite · HMAC-SHA256 verified",
-    box: "border-[#3b3a34] bg-[#22221f]",
-    title_color: "text-[#f7f5f0]",
-    sub_color: "text-[#a8a296]",
+    box: "border-panel-line bg-panel-raised",
+    title_color: "text-panel-fg",
+    sub_color: "text-panel-faint",
   },
   {
     title: "2. FastAPI Control Plane + Base-Commit Policy Gate",
     detail: "Reads .agents/policy.json at base_sha · Temporal workflow · Postgres RLS",
-    box: "border-[#3b3a34] bg-[#22221f]",
-    title_color: "text-[#f7f5f0]",
-    sub_color: "text-[#a8a296]",
+    box: "border-panel-line bg-panel-raised",
+    title_color: "text-panel-fg",
+    sub_color: "text-panel-faint",
   },
   {
     title: "3. Zero-Credential Sandbox (Docker / ECS Fargate / E2B)",
     detail: "Clone token wiped · Allowlisted egress · Runs verify cmds via LiteLLM",
-    box: "border-dashed border-[#c23e1b] bg-[#261c18]",
+    box: "border-dashed border-accent bg-[#261c18]",
     title_color: "text-[#fbd5c8]",
     sub_color: "text-[#d6b4a8]",
   },
   {
     title: "4. Trusted GitHub Write Gate",
     detail: "Secret scan · Path allow/deny scope · Signed PR & guarded auto-merge",
-    box: "border-[#0f766e] bg-[#172826]",
+    box: "border-ok bg-[#172826]",
     title_color: "text-[#ccfbf1]",
     sub_color: "text-[#99f6e4]",
   },
@@ -31,13 +31,13 @@ const ARCH_STEPS = [
 
 export function ArchitectureDiagram() {
   return (
-    <div className="arch-card rounded-xl border border-[#2f2f2b] bg-[#181816] text-[#f7f5f0] p-5 sm:p-7 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#2f2f2b] pb-4 mb-5">
-        <div className="font-mono text-xs text-[#b8b3a6] whitespace-nowrap">
+    <div className="arch-card rounded-xl border border-panel-line bg-panel text-panel-fg p-5 sm:p-7 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-panel-line pb-4 mb-5">
+        <div className="font-mono text-xs text-panel-muted whitespace-nowrap">
           execution-pipeline.arch
         </div>
-        <div className="flex items-center gap-2 text-xs font-mono text-[#5eead4] whitespace-nowrap">
-          <span className="h-2 w-2 rounded-full bg-[#14b8a6]" />
+        <div className="flex items-center gap-2 text-xs font-mono text-ok-bright whitespace-nowrap">
+          <span className="h-2 w-2 rounded-full bg-ok-bright" />
           zero-credential sandbox
         </div>
       </div>
@@ -57,7 +57,7 @@ export function ArchitectureDiagram() {
             {i < ARCH_STEPS.length - 1 && (
               <div
                 aria-hidden="true"
-                className={`mx-auto h-5 w-px ${i === 1 ? "bg-[#e05a33]" : "bg-[#8f8a7d]"}`}
+                className={`mx-auto h-5 w-px ${i === 1 ? "bg-accent" : "bg-[#8f8a7d]"}`}
               />
             )}
           </li>
@@ -140,18 +140,18 @@ export function ArchitectureDiagram() {
       </svg>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-[#2f2f2b] grid grid-cols-3 gap-3 text-[11px] sm:text-xs font-mono">
+      <div className="mt-5 pt-4 border-t border-panel-line grid grid-cols-3 gap-3 text-[11px] sm:text-xs font-mono">
         <div>
-          <div className="text-[#a8a296]">Credentials in sandbox</div>
-          <div className="text-[#f7f5f0] font-semibold mt-0.5">0 tokens</div>
+          <div className="text-panel-faint">Credentials in sandbox</div>
+          <div className="text-panel-fg font-semibold mt-0.5">0 tokens</div>
         </div>
         <div>
-          <div className="text-[#a8a296]">Policy source</div>
-          <div className="text-[#f7f5f0] font-semibold mt-0.5">base_sha only</div>
+          <div className="text-panel-faint">Policy source</div>
+          <div className="text-panel-fg font-semibold mt-0.5">base_sha only</div>
         </div>
         <div>
-          <div className="text-[#a8a296]">Multi-tenant DB</div>
-          <div className="text-[#f7f5f0] font-semibold mt-0.5">Postgres RLS</div>
+          <div className="text-panel-faint">Multi-tenant DB</div>
+          <div className="text-panel-fg font-semibold mt-0.5">Postgres RLS</div>
         </div>
       </div>
     </div>

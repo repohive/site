@@ -16,9 +16,9 @@ const AGENTS: AgentSpec[] = [
   {
     id: "triage",
     name: "Triage",
-    trigger: "issues.opened · /triage",
+    trigger: "issues.opened · /repohive triage",
     summary:
-      "Reads newly opened issues against the repository tree, reproduces stack traces, classifies severity, and proposes labels or a scoped /fix command.",
+      "Reads newly opened issues against the repository tree, reproduces stack traces, classifies severity, and proposes labels or a scoped /repohive fix command.",
     sandboxBehavior: "Read-only workspace inspection. Never modifies files or pushes commits.",
     writeGateAction: "Posts a structured diagnosis comment and applies approved labels.",
     policySnippet: `"triage": {
@@ -30,7 +30,7 @@ const AGENTS: AgentSpec[] = [
   {
     id: "fix",
     name: "Fix",
-    trigger: "/fix · label: repohive:fix",
+    trigger: "/repohive fix · label: agent:fix",
     summary:
       "Reproduces the failing behavior inside an isolated container, writes the minimal patch within allowed path globs, and runs your repo's lint and test suite.",
     sandboxBehavior: "Runs repo verify commands inside Docker/ECS/E2B with no secrets mounted.",
@@ -44,7 +44,7 @@ const AGENTS: AgentSpec[] = [
   {
     id: "review",
     name: "Review",
-    trigger: "pull_request.opened · /review",
+    trigger: "pull_request.opened · /repohive review",
     summary:
       "Audits pull request diffs for logic bugs, security regressions, missing test coverage, and policy compliance before posting inline feedback.",
     sandboxBehavior: "Inspects base and head trees, runs checks, produces a typed ReviewReport.",
@@ -60,7 +60,7 @@ const AGENTS: AgentSpec[] = [
   {
     id: "rebase",
     name: "Rebase",
-    trigger: "/rebase · branch behind base",
+    trigger: "/repohive rebase · branch behind base",
     summary:
       "Rebases stale pull requests onto the latest default branch, resolves mechanical conflicts, and re-runs verification checks.",
     sandboxBehavior: "Rebases locally in the ephemeral container and runs full verification.",
@@ -74,7 +74,7 @@ const AGENTS: AgentSpec[] = [
   {
     id: "bump_deps",
     name: "Bump Deps",
-    trigger: "schedule · /bump-deps",
+    trigger: "/repohive bump-deps",
     summary:
       "Updates outdated Python, Node, Go, or Rust dependencies in isolated PRs, regenerating lockfiles and proving tests stay green.",
     sandboxBehavior: "Egress allowlisted only to package registries (PyPI, npm, crates.io).",
@@ -87,7 +87,7 @@ const AGENTS: AgentSpec[] = [
   {
     id: "plan",
     name: "Plan",
-    trigger: "/plan · label: repohive:plan",
+    trigger: "/repohive plan",
     summary:
       "Breaks a larger feature issue into an ordered, file-scoped task graph with explicit dependencies for maintainer sign-off.",
     sandboxBehavior: "Analyzes module boundaries and produces a DAG of PlanItems.",
@@ -100,7 +100,7 @@ const AGENTS: AgentSpec[] = [
   {
     id: "build",
     name: "Build",
-    trigger: "Plan task approved · /build",
+    trigger: "/repohive build · approved plan",
     summary:
       "Executes approved plan tasks sequentially, strictly confined to each task's declared file scope and verification gates.",
     sandboxBehavior: "Implements one scoped task at a time; fails closed if files escape scope.",
@@ -135,14 +135,14 @@ export function AgentShowcase() {
               onClick={() => setSelected(agent.id)}
               className={`shrink-0 text-left px-4 py-3 rounded-lg border transition-colors flex items-baseline justify-between gap-3 ${
                 isActive
-                  ? "bg-[#181816] text-[#f7f5f0] border-[#181816]"
-                  : "bg-white text-[#141413] border-[#ddd8cc] hover:border-[#141413]"
+                  ? "bg-contrast text-contrast-fg border-contrast"
+                  : "bg-surface text-ink border-line hover:border-ink"
               }`}
             >
               <span className="font-medium text-sm">{agent.name}</span>
               <span
                 className={`font-mono text-xs ${
-                  isActive ? "text-[#b8b3a6]" : "text-[#52514c]"
+                  isActive ? "text-contrast-fg/70" : "text-muted"
                 }`}
               >
                 0{index + 1}
@@ -154,31 +154,31 @@ export function AgentShowcase() {
 
       <div
         role="tabpanel"
-        className="lg:col-span-8 rounded-xl border border-[#ddd8cc] bg-white p-6 sm:p-8 space-y-6"
+        className="lg:col-span-8 rounded-xl border border-line bg-surface p-6 sm:p-8 space-y-6"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#efece4] pb-4">
-          <h3 className="font-display text-3xl text-[#141413]">{active.name} Agent</h3>
-          <span className="font-mono text-xs px-2.5 py-1 rounded bg-[#efece4] text-[#52514c]">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-stone pb-4">
+          <h3 className="font-display text-3xl text-ink">{active.name} Agent</h3>
+          <span className="font-mono text-xs px-2.5 py-1 rounded bg-stone text-muted">
             {active.trigger}
           </span>
         </div>
 
-        <p className="text-[15px] text-[#52514c] leading-relaxed">{active.summary}</p>
+        <p className="text-[15px] text-muted leading-relaxed">{active.summary}</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div className="rounded-lg border border-[#ddd8cc] bg-[#f7f5f0] p-4">
-            <div className="text-xs font-semibold text-[#141413] mb-1">Inside the sandbox</div>
-            <p className="text-sm text-[#52514c] leading-relaxed">{active.sandboxBehavior}</p>
+          <div className="rounded-lg border border-line bg-paper p-4">
+            <div className="text-xs font-semibold text-ink mb-1">Inside the sandbox</div>
+            <p className="text-sm text-muted leading-relaxed">{active.sandboxBehavior}</p>
           </div>
-          <div className="rounded-lg border border-[#ddd8cc] bg-[#f7f5f0] p-4">
-            <div className="text-xs font-semibold text-[#141413] mb-1">At the write gate</div>
-            <p className="text-sm text-[#52514c] leading-relaxed">{active.writeGateAction}</p>
+          <div className="rounded-lg border border-line bg-paper p-4">
+            <div className="text-xs font-semibold text-ink mb-1">At the write gate</div>
+            <p className="text-sm text-muted leading-relaxed">{active.writeGateAction}</p>
           </div>
         </div>
 
         <div>
-          <div className="text-xs font-mono text-[#52514c] mb-2">.agents/policy.json</div>
-          <pre className="rounded-lg bg-[#181816] text-[#e8e4da] p-3 sm:p-4 text-[11px] sm:text-xs overflow-x-auto leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+          <div className="text-xs font-mono text-muted mb-2">.agents/policy.json</div>
+          <pre className="rounded-lg bg-panel text-panel-fg p-3 sm:p-4 text-[11px] sm:text-xs overflow-x-auto leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
             <code>{active.policySnippet}</code>
           </pre>
         </div>
