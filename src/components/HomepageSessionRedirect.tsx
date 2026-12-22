@@ -45,12 +45,14 @@ export function HomepageSessionRedirect() {
     window.addEventListener("pagehide", abort, { once: true });
     window.addEventListener("popstate", abort, { once: true });
 
+    const pageIsHidden = () => document.visibilityState === "hidden";
+
     async function checkSession() {
       try {
         if (
           controller.signal.aborted
           || location.href !== startingHref
-          || document.visibilityState === "hidden"
+          || pageIsHidden()
         ) return;
         const response = await fetch(SESSION_ENDPOINT, {
           method: "GET",
@@ -72,7 +74,7 @@ export function HomepageSessionRedirect() {
           isCookieSession(await response.json())
           && !controller.signal.aborted
           && location.href === startingHref
-          && document.visibilityState !== "hidden"
+          && !pageIsHidden()
         ) location.replace(DASHBOARD);
       } catch {
         // Marketing remains public when session verification is unavailable.
