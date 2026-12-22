@@ -63,6 +63,6 @@ jobs:
           docker run --name design-base -d -p 127.0.0.1:4311:3000 design-base
           docker run --name design-pr -d -p 127.0.0.1:4312:3000 design-pr
           for port in 4311 4312; do
-            curl --retry-connrefused --retry 5 --retry-delay 1 -sS -o /dev/null "http://127.0.0.1:$port/"
+            curl --retry-all-errors --retry 10 --retry-delay 1 --max-time 5 -fsS -o /dev/null "http://127.0.0.1:$port/"
           done
           node verify-design.mjs
