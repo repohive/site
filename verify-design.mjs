@@ -62,6 +62,16 @@ async function compareSurface(origin, path, width, colorScheme) {
           const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
           await card.getByText("Up to " + limit + " active repositories, private and public", { exact: true }).waitFor();
         }
+        const enterprise = page.getByRole("article").filter({ hasText: "Cloud Enterprise" });
+        await enterprise.getByText("50 concurrent runs", { exact: true }).waitFor();
+        await enterprise.getByText("20,000 sandbox minutes / month", { exact: true }).waitFor();
+        for (const [name, hint] of [["Cloud Pro", "pro"], ["Cloud Team", "team"]]) {
+          const card = page.getByRole("article").filter({ hasText: name });
+          const link = card.getByRole("link", { name: "Start on Cloud Free", exact: true });
+          const url = new URL(await link.getAttribute("href"), origin);
+          assert.equal(url.pathname, "/signup");
+          assert.deepEqual([...url.searchParams], [["plan", hint]]);
+        }
         await page.getByText("Unlimited repositories on your own infrastructure", { exact: true }).waitFor();
       }
       const button = page.locator(selector + ":visible").first();
