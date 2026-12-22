@@ -20,6 +20,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Verify homepage return destinations and opt-out
+        run: node --experimental-strip-types --test tests/homepage-return.test.mjs
       - name: Typecheck
         run: pnpm exec tsc --noEmit
       - name: Production build
@@ -55,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/browser"
-          cp verify-design.mjs "$RUNNER_TEMP/browser"
+          cp verify-design.mjs verify-homepage.mjs "$RUNNER_TEMP/browser"
           cd "$RUNNER_TEMP/browser"
           npm install --no-save --ignore-scripts --no-fund --no-audit playwright@1.66.1
           ./node_modules/.bin/playwright install --with-deps --no-shell chromium
@@ -66,3 +68,4 @@ jobs:
             curl --retry-all-errors --retry 10 --retry-delay 1 --max-time 5 -fsS -o /dev/null "http://127.0.0.1:$port/"
           done
           node verify-design.mjs
+          node verify-homepage.mjs
