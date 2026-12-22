@@ -85,7 +85,7 @@ const PLANS: Plan[] = [
     external: true,
     featured: false,
     features: [
-      "Unlimited repositories, private and public",
+      "Up to 9,999 active repositories, private and public",
       "10 concurrent runs",
       "3,000 sandbox minutes / month",
       "All 7 bots, including Plan and Build",
@@ -105,7 +105,7 @@ const PLANS: Plan[] = [
     external: false,
     featured: false,
     features: [
-      "Unlimited repositories, private and public",
+      "Up to 99,999 active repositories, private and public",
       "50+ concurrent runs",
       "20,000+ sandbox minutes / month",
       "All 7 bots",

@@ -57,6 +57,13 @@ async function compareSurface(origin, path, width, colorScheme) {
     });
     if (width === 1280) console.log(origin, path, colorScheme, "decoded CSS and JS bytes", sizes);
     if (origin === origins[1]) {
+      if (path === "/pricing") {
+        for (const [name, limit] of [["Cloud Team", "9,999"], ["Cloud Enterprise", "99,999"]]) {
+          const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+          await card.getByText("Up to " + limit + " active repositories, private and public", { exact: true }).waitFor();
+        }
+        await page.getByText("Unlimited repositories on your own infrastructure", { exact: true }).waitFor();
+      }
       const button = page.locator(selector + ":visible").first();
       await button.focus();
       await page.keyboard.press("Enter");
