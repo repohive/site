@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { homepageReturnPath } from "@/lib/homepage-return";
 import { PLATFORM_URL, SITE_URL } from "@/lib/urls";
 
 const MARKETING_ORIGIN = "https://repohive.stashdev.com";
 const PLATFORM_ORIGIN = "https://platform.repohive.stashdev.com";
 const SESSION_ENDPOINT = `${PLATFORM_ORIGIN}/api/v1/auth/me`;
-const DASHBOARD = `${PLATFORM_ORIGIN}/dashboard`;
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const NO_USER = "00000000-0000-0000-0000-000000000000";
 
@@ -35,9 +35,11 @@ export function HomepageSessionRedirect() {
       || SITE_URL !== MARKETING_ORIGIN
       || PLATFORM_URL !== PLATFORM_ORIGIN
       || location.pathname !== "/"
-      || new URLSearchParams(location.search).getAll("redirect").includes("false")
     ) return;
 
+    const path = homepageReturnPath(location.search);
+    if (path === null) return;
+    const destination = PLATFORM_ORIGIN + path;
     const startingHref = location.href;
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -75,7 +77,7 @@ export function HomepageSessionRedirect() {
           && !controller.signal.aborted
           && location.href === startingHref
           && !pageIsHidden()
-        ) location.replace(DASHBOARD);
+        ) location.replace(destination);
       } catch {
         // Marketing remains public when session verification is unavailable.
       } finally {
