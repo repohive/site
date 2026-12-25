@@ -177,19 +177,14 @@ export function PricingClient() {
               {plan.external ? (
                 <a
                   href={plan.href}
-                  className={
-                    "block text-center px-4 py-2.5 rounded-md text-sm font-medium transition-colors " +
-                    (plan.featured
-                      ? "bg-accent text-white hover:bg-accent-hover"
-                      : "bg-contrast text-contrast-fg hover:bg-accent")
-                  }
+                  className="rh-button rh-button-primary rh-button-full"
                 >
                   {plan.cta}
                 </a>
               ) : (
                 <Link
                   href={plan.href}
-                  className="block text-center px-4 py-2.5 rounded-md text-sm font-medium bg-contrast text-contrast-fg hover:bg-accent transition-colors"
+                  className="rh-button rh-button-primary rh-button-full"
                 >
                   {plan.cta}
                 </Link>

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { BrandMark } from "./BrandMark";
 import { DOCS_URL, PLATFORM_URL } from "@/lib/urls";
+import { Button } from "@repohive/ui-components";
 
 const NAV_LINKS = [
   { href: "/#agents", label: "Bots" },
@@ -81,7 +82,7 @@ export function PublicHeader() {
           </a>
           <a
             href={PLATFORM_URL}
-            className="px-3.5 py-1.5 rounded-md bg-contrast text-contrast-fg text-sm font-medium hover:bg-accent hover:text-white transition-colors"
+            className="rh-button rh-button-primary rh-button-sm"
           >
             Start on Cloud
           </a>
@@ -89,16 +90,15 @@ export function PublicHeader() {
 
         <div className="md:hidden flex items-center gap-2">
           <ThemeToggle />
-          <button
+          <Button
             type="button"
-            className="p-2 rounded-md border border-line text-ink"
             aria-label="Toggle menu"
             aria-expanded={open}
             aria-controls="site-mobile-menu"
             onClick={() => setOpen((v) => !v)}
-          >
+>
             {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -130,13 +130,13 @@ export function PublicHeader() {
           <div className="pt-3 border-t border-line flex items-center gap-3">
             <a
               href={PLATFORM_URL + "/login"}
-              className="flex-1 text-center px-3 py-2 rounded-md border border-line-strong text-sm font-medium text-ink"
+              className="rh-button rh-flex-1"
             >
               Sign in
             </a>
             <a
               href={PLATFORM_URL}
-              className="flex-1 text-center px-3 py-2 rounded-md bg-contrast text-contrast-fg text-sm font-medium"
+              className="rh-button rh-button-primary rh-flex-1"
             >
               Start on Cloud
             </a>

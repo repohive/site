@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/urls";
+import { ToastScope } from "@/components/ToastScope";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -77,9 +78,11 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <ToastScope>
         <a href="#main-content" className="skip-link">
           Skip to content
-        </a>{children}</body>
+        </a>{children}  </ToastScope>
+      </body>
     </html>
   );
 }

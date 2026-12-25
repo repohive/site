@@ -1,5 +1,5 @@
 "use client";
-import { Button } from "@repohive/ui-components";
+import { Button, useToast } from "@repohive/ui-components";
 
 import { useState } from "react";
 import { CONTACT_API_URL } from "@/lib/urls";
@@ -10,12 +10,11 @@ export function ContactFormClient() {
   const [company, setCompany] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
-  const [errorText, setErrorText] = useState("");
+  const toast = useToast();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("submitting");
-    setErrorText("");
     try {
       const res = await fetch(CONTACT_API_URL, {
         method: "POST",
@@ -27,13 +26,14 @@ export function ContactFormClient() {
         throw new Error(text || `Request failed (${res.status})`);
       }
       setStatus("sent");
+      toast.success("Message received. The RepoHive engineering team will get back to you shortly.");
       setName("");
       setEmail("");
       setCompany("");
       setMessage("");
     } catch (err) {
       setStatus("error");
-      setErrorText(err instanceof Error ? err.message : "Could not send message.");
+      toast.danger(err instanceof Error ? err.message : "Could not send message.");
     }
   }
 
@@ -90,17 +90,7 @@ export function ContactFormClient() {
         />
       </label>
 
-      {status === "sent" && (
-        <div className="rounded-md border border-ok/40 bg-ok/10 px-4 py-3 text-sm text-ok">
-          Message received. The RepoHive engineering team will get back to you shortly.
-        </div>
-      )}
 
-      {status === "error" && (
-        <div className="rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-accent">
-          {errorText}
-        </div>
-      )}
 
       <Button
         type="submit"

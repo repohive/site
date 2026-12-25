@@ -232,14 +232,14 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href={PLATFORM_URL}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-contrast text-contrast-fg text-sm font-medium hover:bg-accent hover:text-white transition-colors"
+                  className="rh-button rh-button-primary rh-button-lg rh-gap-8"
                 >
                   Start on RepoHive Cloud
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <a
                   href={DOCS_URL + "/self-hosting"}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-line-strong bg-surface text-ink text-sm font-medium hover:border-ink transition-colors"
+                  className="rh-button rh-button-lg rh-gap-8"
                 >
                   <Terminal className="w-4 h-4" />
                   Self-Host Free
@@ -369,7 +369,7 @@ export default function HomePage() {
                 </p>
                 <a
                   href={PLATFORM_URL}
-                  className="mt-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-contrast text-contrast-fg text-sm font-medium hover:bg-accent hover:text-white transition-colors"
+                  className="rh-button rh-button-primary rh-gap-8 mt-auto"
                 >
                   Start on RepoHive Cloud
                   <ArrowRight className="w-4 h-4" />
@@ -384,7 +384,7 @@ export default function HomePage() {
                 </p>
                 <a
                   href={DOCS_URL + "/self-hosting"}
-                  className="mt-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-line-strong text-ink text-sm font-medium hover:border-ink transition-colors"
+                  className="rh-button rh-gap-8 mt-auto"
                 >
                   <Terminal className="w-4 h-4" />
                   Self-Host Free
@@ -456,20 +456,20 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <a
                 href={PLATFORM_URL}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors"
+                className="rh-button rh-button-primary rh-button-lg rh-gap-8"
               >
                 Start on RepoHive Cloud
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href={DOCS_URL + "/self-hosting"}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-panel-line text-panel-fg text-sm font-medium hover:border-panel-fg transition-colors"
+                className="rh-button rh-button-lg rh-gap-8"
               >
                 Self-Host Free
               </a>
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md text-panel-muted text-sm font-medium hover:text-panel-fg transition-colors"
+                className="rh-button rh-button-ghost rh-button-lg rh-gap-8"
               >
                 View Pricing
               </Link>

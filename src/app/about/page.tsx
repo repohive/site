@@ -80,14 +80,14 @@ export default function AboutPage() {
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-accent text-white text-sm font-medium hover:bg-accent-hover"
+                className="rh-button rh-button-primary rh-gap-8"
               >
                 Get started
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/contact"
-                className="px-4 py-2.5 rounded-md border border-ink text-sm font-medium text-ink hover:bg-contrast hover:text-contrast-fg"
+                className="rh-button"
               >
                 Contact us
               </Link>
