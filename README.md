@@ -41,3 +41,41 @@ pnpm dev
 - `NEXT_PUBLIC_PLATFORM_URL` (default: `https://platform.repohive.stashdev.com`)
 - `NEXT_PUBLIC_DOCS_URL` (default: `https://docs.repohive.stashdev.com`)
 - `NEXT_PUBLIC_API_URL` (default: `https://platform.repohive.stashdev.com/api/v1/public/contact`)
+
+
+## Pages
+
+- `/` homepage with the Live Hive Codebase hero and a Cloud vs Self-Hosted comparison
+- `/pricing` Self-Hosted (free, MIT), Cloud Free, Cloud Pro, Cloud Team, and Cloud Enterprise
+- `/contact` contact form, which posts to the Core public contact endpoint
+- `/about`, `/privacy`, and `/terms`
+
+Sign-up and sign-in links go to the platform console.
+
+## Prerequisites
+
+Node.js 22 and pnpm 10.32.1 (pinned in `packageManager`).
+
+## Checks and production build
+
+```bash
+pnpm install --frozen-lockfile
+pnpm exec tsc --noEmit
+pnpm build
+pnpm start            # serves the production build on port 3000
+docker build -t repohive-site .
+```
+
+CI also runs `node --experimental-strip-types --test tests/homepage-return.test.mjs` and `node --test tests/server-redirects.test.mjs`.
+
+## Shared design libraries
+
+Site installs exact public npm versions: `@repohive/tokens@0.1.1`, `@repohive/styles@0.1.1`, and `@repohive/ui-components@0.2.1`.
+
+## Related repositories
+
+[`repohive/core`](https://github.com/repohive/core) · [`repohive/platform`](https://github.com/repohive/platform) · [`repohive/docs`](https://github.com/repohive/docs) · [organization profile](https://github.com/repohive)
+
+## License
+
+[MIT](LICENSE) © 2026 RepoHive
