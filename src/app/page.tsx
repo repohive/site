@@ -214,7 +214,7 @@ export default function HomePage() {
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line bg-surface text-xs font-mono text-muted">
                 <span className="w-2 h-2 rounded-full bg-accent" />
-                Open-core · RepoHive Cloud &amp; Self-Hosted (MIT)
+                Open source (MIT) · RepoHive Cloud &amp; Self-Hosted
               </div>
 
               <h1 className="font-display text-5xl sm:text-6xl leading-[1.03] tracking-tight text-ink">

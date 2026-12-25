@@ -53,7 +53,7 @@ export default function AboutPage() {
 
           <section className="grid grid-cols-1 md:grid-cols-12 gap-8 border-t border-line pt-10">
             <h2 className="md:col-span-4 font-semibold text-base text-ink">
-              Open-core and self-hostable from day one
+              Open source (MIT) and self-hostable from day one
             </h2>
             <div className="md:col-span-8 space-y-4 text-[15px] text-muted leading-relaxed">
               <p>
