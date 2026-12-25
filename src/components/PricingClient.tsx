@@ -134,7 +134,7 @@ export function PricingClient() {
               }
             >
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="rh-display-flex-row rh-items-center rh-justify-between rh-gap-8">
                   <h2 className="font-semibold text-lg">{plan.name}</h2>
                   <span
                     className={

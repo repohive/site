@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@repohive/ui-components";
 
 import { useState } from "react";
 import { CONTACT_API_URL } from "@/lib/urls";
@@ -39,7 +40,7 @@ export function ContactFormClient() {
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-xl border border-line bg-surface p-6 sm:p-8 space-y-5"
+      className="rh-card rh-card-padding-lg p-6 sm:p-8 space-y-5"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <label className="block space-y-1.5 text-sm">
@@ -50,7 +51,7 @@ export function ContactFormClient() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ada Lovelace"
-            className="w-full rounded-md border border-line-strong bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted placeholder:opacity-100"
+            className="rh-input rh-width-full"
           />
         </label>
         <label className="block space-y-1.5 text-sm">
@@ -61,7 +62,7 @@ export function ContactFormClient() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="ada@company.com"
-            className="w-full rounded-md border border-line-strong bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted placeholder:opacity-100"
+            className="rh-input rh-width-full"
           />
         </label>
       </div>
@@ -73,7 +74,7 @@ export function ContactFormClient() {
           value={company}
           onChange={(e) => setCompany(e.target.value)}
           placeholder="github.com/your-org"
-          className="w-full rounded-md border border-line-strong bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted placeholder:opacity-100"
+          className="rh-input rh-width-full"
         />
       </label>
 
@@ -85,7 +86,7 @@ export function ContactFormClient() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your repositories, self-hosting setup, or enterprise requirements..."
-          className="w-full rounded-md border border-line-strong bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted placeholder:opacity-100"
+          className="rh-input rh-width-full"
         />
       </label>
 
@@ -101,13 +102,14 @@ export function ContactFormClient() {
         </div>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={status === "submitting"}
-        className="w-full sm:w-auto px-5 py-2.5 rounded-md bg-contrast text-contrast-fg text-sm font-medium hover:bg-accent disabled:opacity-50 transition-colors cursor-pointer"
+        loading={status === "submitting"}
+        className="w-full sm:w-auto"
       >
         {status === "submitting" ? "Sending..." : "Send message"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -70,7 +70,7 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-line bg-surface p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <section className="rh-card rh-card-padding-lg p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-1">
               <h2 className="font-display text-3xl text-ink">Ready to put your repos on autopilot?</h2>
               <p className="text-sm text-muted">

@@ -247,15 +247,15 @@ export default function HomePage() {
               </div>
 
               <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-muted">
-                <span className="inline-flex items-center gap-1.5">
+                <span className="rh-display-inline-flex rh-items-center rh-gap-6">
                   <Check className="w-3.5 h-3.5 text-ok" />
                   Zero creds inside containers
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="rh-display-inline-flex rh-items-center rh-gap-6">
                   <Check className="w-3.5 h-3.5 text-ok" />
                   1-click GitHub App setup
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="rh-display-inline-flex rh-items-center rh-gap-6">
                   <Check className="w-3.5 h-3.5 text-ok" />
                   1-click PR rollbacks
                 </span>
@@ -375,7 +375,7 @@ export default function HomePage() {
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </article>
-              <article className="rounded-xl border border-line bg-surface p-6 sm:p-7 flex flex-col gap-4">
+              <article className="rh-card rh-card-padding-lg p-6 sm:p-7 flex flex-col gap-4">
                 <div className="font-mono text-xs uppercase tracking-wider text-accent">MIT license</div>
                 <h3 className="font-display text-3xl text-ink">RepoHive Self-Hosted</h3>
                 <p className="text-sm text-muted leading-relaxed">
