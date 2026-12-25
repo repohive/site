@@ -26,6 +26,9 @@ jobs:
         run: pnpm exec tsc --noEmit
       - name: Production build
         run: pnpm build
+
+      - name: Verify server-side auth redirects
+        run: node --test tests/server-redirects.test.mjs
       - name: Verify Docker image build
         run: docker build -t repohive-site:ci .
 
