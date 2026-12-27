@@ -6,14 +6,14 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 import { BrandMark } from "./BrandMark";
-import { DOCS_URL, PLATFORM_URL } from "@/lib/urls";
+import { DOCS_URL, PLATFORM_URL, homeHref } from "@/lib/urls";
 import { Button } from "@repohive/ui-components";
 
 const NAV_LINKS = [
-  { href: "/#agents", label: "Bots" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#deployment", label: "Cloud vs Self-Hosted" },
-  { href: "/#architecture", label: "Security" },
+  { href: homeHref("agents"), label: "Bots" },
+  { href: homeHref("how-it-works"), label: "How it works" },
+  { href: homeHref("deployment"), label: "Cloud vs Self-Hosted" },
+  { href: homeHref("architecture"), label: "Security" },
   { href: "/pricing", label: "Pricing" },
   { href: DOCS_URL, label: "Docs", external: true },
   { href: "/about", label: "About" },
@@ -35,7 +35,7 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-sm">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link href={homeHref()} className="flex items-center gap-2.5 group shrink-0">
           <BrandMark className="w-7 h-7 transition-transform duration-200 group-hover:scale-105" />
           <span className="font-semibold tracking-tight text-ink text-[15px]">
             RepoHive

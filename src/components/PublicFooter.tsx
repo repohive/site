@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
-import { DOCS_URL, PLATFORM_URL } from "@/lib/urls";
+import { DOCS_URL, PLATFORM_URL, homeHref } from "@/lib/urls";
 
 export function PublicFooter() {
   return (
@@ -23,12 +23,12 @@ export function PublicFooter() {
           </div>
           <ul className="space-y-2 text-ink">
             <li>
-              <Link href="/#agents" className="hover:text-accent transition-colors">
+              <Link href={homeHref("agents")} className="hover:text-accent transition-colors">
                 The 7-Bot Hive
               </Link>
             </li>
             <li>
-              <Link href="/#deployment" className="hover:text-accent transition-colors">
+              <Link href={homeHref("deployment")} className="hover:text-accent transition-colors">
                 Cloud vs Self-Hosted
               </Link>
             </li>
