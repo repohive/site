@@ -149,22 +149,44 @@ span.hive-wide-only {
   top: 0.75rem;
 }
 
-/* hero mesh background: fade out toward the edges; the canvas adds its own readability veil behind the hero copy */
+/* hero background: the canvas feathers protected zones itself; the static fallback
+   (reduced motion / pre-hydration) is masked with soft radial falloffs, never a hard edge */
 .hero-mesh {
-  opacity: 0.95;
-  -webkit-mask-image: radial-gradient(ellipse 130% 110% at 65% 50%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 130% 110% at 65% 50%, #000 55%, transparent 100%);
-}
-:root[data-theme="dark"] .hero-mesh {
   opacity: 1;
 }
-@media (min-width: 1024px) {
-  .hero-mesh {
-    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.7) 30%, #000 55%),
-      radial-gradient(ellipse 130% 110% at 65% 50%, #000 60%, transparent 100%);
-    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.7) 30%, #000 55%),
-      radial-gradient(ellipse 130% 110% at 65% 50%, #000 60%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
+.hero-mesh-static {
+  -webkit-mask-image: radial-gradient(ellipse 44% 58% at 25% 50%, transparent 0%, transparent 55%, rgba(0, 0, 0, 0.5) 80%, #000 100%),
+    radial-gradient(ellipse 34% 50% at 74% 52%, transparent 0%, transparent 62%, rgba(0, 0, 0, 0.5) 84%, #000 100%),
+    radial-gradient(ellipse 120% 110% at 60% 50%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 44% 58% at 25% 50%, transparent 0%, transparent 55%, rgba(0, 0, 0, 0.5) 80%, #000 100%),
+    radial-gradient(ellipse 34% 50% at 74% 52%, transparent 0%, transparent 62%, rgba(0, 0, 0, 0.5) 84%, #000 100%),
+    radial-gradient(ellipse 120% 110% at 60% 50%, #000 60%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* live-hive v2: agent capsules */
+.hive-agent-glyph {
+  color: var(--agent-tone, #f7f5f0);
+  background: color-mix(in srgb, var(--agent-tone, #f7f5f0) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--agent-tone, #f7f5f0) 35%, transparent);
+}
+.hive-agent-glyph.is-active::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9px;
+  border: 1px solid var(--agent-tone, #f7f5f0);
+  animation: hive-ring 1.6s ease-out infinite;
+}
+@keyframes hive-ring {
+  0% { transform: scale(0.85); opacity: 0.8; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+.hive-log-line {
+  animation: hive-log-in 0.28s ease-out both;
+}
+@keyframes hive-log-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
 }

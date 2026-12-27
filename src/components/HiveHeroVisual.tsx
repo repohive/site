@@ -2,502 +2,427 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  Check,
   CheckCircle2,
+  FileSearch,
   GitBranch,
   GitPullRequest,
   PackageCheck,
+  RotateCcw,
   ShieldCheck,
-  Sparkles,
   Wrench,
-  FileSearch,
 } from "lucide-react";
 
-type BotNode = {
-  id: string;
-  bot: string;
-  module: string;
-  file: string;
-  action: string;
-  diff: string;
-  status: string;
+/**
+ * Interactive "live-hive" hero card: a realistic repo-ops console.
+ * Visitors pick a command pill (/triage, /fix, /review, /rebase, /bump-deps) or an
+ * agent capsule; the chosen agent travels the pipeline (intake → sandbox → checks →
+ * approval gate → pull request) while the run log streams policy checks, branch
+ * creation, test results, the approval gate and the rollback receipt.
+ */
+
+type AgentId = "triage" | "fix" | "review" | "rebase" | "deps";
+type Stage = 0 | 1 | 2 | 3 | 4;
+type LogKind = "cmd" | "info" | "ok" | "gate";
+
+type Agent = {
+  id: AgentId;
+  cmd: string;
+  role: string;
+  target: string;
+  branch: string;
+  tone: string;
+  lines: { stage: Stage; kind: LogKind; text: string }[];
+  result: string;
   pr: string;
-  snippet: string[];
-  x: number; // percentage 0..100 (wide card)
-  y: number; // percentage 0..100 (wide card)
-  mx: number; // percentage 0..100 (compact card, < 500px wide)
-  my: number; // percentage 0..100 (compact card, < 500px wide)
-  accent: string;
 };
 
-const HIVE_NODES: BotNode[] = [
+const STAGES = ["intake", "sandbox", "checks", "approval", "pull request"] as const;
+
+const AGENTS: Agent[] = [
+  {
+    id: "triage",
+    cmd: "/triage",
+    role: "triage",
+    target: "#847",
+    branch: "—",
+    tone: "#f0b35a",
+    lines: [
+      { stage: 0, kind: "cmd", text: "$ repohive /triage #847" },
+      { stage: 0, kind: "info", text: "issue #847 · worker timeout on retry" },
+      { stage: 1, kind: "info", text: "reproducing stack trace in sandbox" },
+      { stage: 1, kind: "ok", text: "suspect: services/worker/activities.py:142" },
+      { stage: 2, kind: "ok", text: "labels applied: bug, area/worker, sev-2" },
+      { stage: 2, kind: "ok", text: "duplicate check: no matching open issue" },
+      { stage: 3, kind: "gate", text: "routed → fix agent · no write needed" },
+      { stage: 4, kind: "ok", text: "triage complete · 3 files linked" },
+    ],
+    result: "labeled sev-2 · routed to fix",
+    pr: "Issue #847",
+  },
   {
     id: "fix",
-    bot: "fix-bot",
-    module: "billing/entitlements",
-    file: "packages/billing/entitlements.py",
-    action: "Patching race condition in tenant quota check",
-    diff: "+14 −3",
-    status: "tests green · 73/73",
+    cmd: "/fix",
+    role: "fix",
+    target: "#142",
+    branch: "repohive/fix/142",
+    tone: "#f0704c",
+    lines: [
+      { stage: 0, kind: "cmd", text: "$ repohive /fix #142" },
+      { stage: 0, kind: "ok", text: "policy check: .agents/policy.json @ base_sha ✓" },
+      { stage: 1, kind: "ok", text: "branch created: repohive/fix/142" },
+      { stage: 1, kind: "info", text: "patching tenant quota race (+14 −3)" },
+      { stage: 2, kind: "ok", text: "tests passing: 73/73 in 12.4s" },
+      { stage: 2, kind: "ok", text: "secret scan: 0 credentials in diff" },
+      { stage: 3, kind: "gate", text: "approval gate: waiting for maintainer" },
+      { stage: 4, kind: "ok", text: "opened PR #418 · rollback receipt ready" },
+    ],
+    result: "PR #418 opened · awaiting approval",
     pr: "PR #418",
-    snippet: [
-      "- quota = await store.read(tenant_id)",
-      "+ quota = await store.read_for_update(tenant_id)",
-      "+ assert quota.remaining >= requested_units",
-    ],
-    x: 24,
-    y: 26,
-    mx: 27,
-    my: 17,
-    accent: "#c23e1b",
-  },
-  {
-    id: "deps",
-    bot: "deps-bot",
-    module: "deps/lockfile",
-    file: "apps/platform/package.json",
-    action: "Upgrading next@16.2 & auditing transitive tree",
-    diff: "+6 −6",
-    status: "0 CVEs · build green",
-    pr: "PR #419",
-    snippet: [
-      '- "next": "16.0.4",',
-      '+ "next": "16.2.1",',
-      "  ✓ lockfile verified · 0 high advisories",
-    ],
-    x: 76,
-    y: 22,
-    mx: 73,
-    my: 17,
-    accent: "#0f766e",
-  },
-  {
-    id: "rebase",
-    bot: "rebase-bot",
-    module: "core/api",
-    file: "services/api/routes.py",
-    action: "Rebasing stale PR #412 cleanly onto main",
-    diff: "+2 −2",
-    status: "clean rebase · CI green",
-    pr: "PR #412",
-    snippet: [
-      "  git fetch origin main && git rebase origin/main",
-      "  ✓ resolved import ordering in routes.py",
-      "  ✓ fast-forward verified via Write Gate",
-    ],
-    x: 50,
-    y: 44,
-    mx: 50,
-    my: 40,
-    accent: "#c23e1b",
   },
   {
     id: "review",
-    bot: "review-bot",
-    module: "github/write-gate",
-    file: "packages/github/writer.py",
-    action: "Auditing diff for secret leaks & path policy",
-    diff: "0 leaks",
-    status: "policy pinned · base_sha",
-    pr: "PR #415",
-    snippet: [
-      "  ✓ .agents/policy.json loaded from base_sha",
-      "  ✓ 0 credentials in diff · scope within allowlist",
-      "  ✓ approved for human merge queue",
+    cmd: "/review",
+    role: "review",
+    target: "PR #89",
+    branch: "feat/write-gate",
+    tone: "#5eead4",
+    lines: [
+      { stage: 0, kind: "cmd", text: "$ repohive /review #89" },
+      { stage: 0, kind: "info", text: "fetching diff · 6 files, +112 −40" },
+      { stage: 1, kind: "ok", text: "scope within allowlist ✓" },
+      { stage: 2, kind: "ok", text: "0 leaks · path policy pinned to base_sha" },
+      { stage: 2, kind: "info", text: "2 suggestions posted as review comments" },
+      { stage: 3, kind: "gate", text: "approval gate: human review required" },
+      { stage: 4, kind: "ok", text: "review submitted · checks green" },
     ],
-    x: 80,
-    y: 62,
-    mx: 74,
-    my: 63,
-    accent: "#0f766e",
+    result: "reviewed · 2 suggestions",
+    pr: "PR #89",
   },
   {
-    id: "triage",
-    bot: "triage-bot",
-    module: "issues/intake",
-    file: "issue #847 · worker-timeout",
-    action: "Reproducing stack trace & labeling sev-2",
-    diff: "3 files linked",
-    status: "routed → fix-bot",
-    pr: "Issue #847",
-    snippet: [
-      "  label: bug, area/worker, sev-2",
-      "  suspect: services/worker/activities.py:142",
-      "  → dispatched fix-bot in isolated sandbox",
+    id: "rebase",
+    cmd: "/rebase",
+    role: "rebase",
+    target: "PR #412",
+    branch: "repohive/rebase/412",
+    tone: "#f0b35a",
+    lines: [
+      { stage: 0, kind: "cmd", text: "$ repohive /rebase #412" },
+      { stage: 0, kind: "info", text: "PR #412 is 7 commits behind main" },
+      { stage: 1, kind: "ok", text: "branch created: repohive/rebase/412" },
+      { stage: 1, kind: "ok", text: "git rebase origin/main · clean" },
+      { stage: 2, kind: "ok", text: "CI green · fast-forward verified" },
+      { stage: 3, kind: "gate", text: "approval gate: waiting for maintainer" },
+      { stage: 4, kind: "ok", text: "updated PR #412 · rollback receipt ready" },
     ],
-    x: 18,
-    y: 64,
-    mx: 26,
-    my: 63,
-    accent: "#b45309",
+    result: "rebased onto main · CI green",
+    pr: "PR #412",
   },
   {
-    id: "plan",
-    bot: "plan-bot",
-    module: "rfc/multi-region",
-    file: "docs/rfc-109-sandbox.md",
-    action: "Drafting scoped execution plan across 4 modules",
-    diff: "4 steps",
-    status: "awaiting approval",
-    pr: "Plan #109",
-    snippet: [
-      "  1. Add ECS task timeout budget to contracts",
-      "  2. Wire retry policy in temporal workflow",
-      "  3. Add unit + integration fixtures",
+    id: "deps",
+    cmd: "/bump-deps",
+    role: "bump-deps",
+    target: "next@16.2",
+    branch: "repohive/deps/next-16",
+    tone: "#7dd3fc",
+    lines: [
+      { stage: 0, kind: "cmd", text: "$ repohive /bump-deps" },
+      { stage: 0, kind: "info", text: "outdated: next 16.0.4 → 16.2.1" },
+      { stage: 1, kind: "ok", text: "branch created: repohive/deps/next-16" },
+      { stage: 1, kind: "ok", text: "lockfile regenerated · audit 0 CVEs" },
+      { stage: 2, kind: "ok", text: "build green · tests passing 73/73" },
+      { stage: 3, kind: "gate", text: "approval gate: waiting for maintainer" },
+      { stage: 4, kind: "ok", text: "opened PR #419 · rollback receipt ready" },
     ],
-    x: 33,
-    y: 78,
-    mx: 27,
-    my: 86,
-    accent: "#b45309",
-  },
-  {
-    id: "build",
-    bot: "build-bot",
-    module: "sandbox/runner",
-    file: "packages/sandbox/docker.py",
-    action: "Implementing approved Plan #104 in sandbox",
-    diff: "+48 −11",
-    status: "ruff + pytest green",
-    pr: "PR #420",
-    snippet: [
-      "+ network_mode='none', read_only=True",
-      "+ cap_drop=['ALL'], mem_limit='2g'",
-      "  ✓ 73 passed, 0 failed in 12.4s",
-    ],
-    x: 70,
-    y: 80,
-    mx: 73,
-    my: 86,
-    accent: "#0f766e",
+    result: "PR #419 opened · 0 CVEs",
+    pr: "PR #419",
   },
 ];
 
-const EDGES: [string, string][] = [
-  ["triage", "fix"],
-  ["fix", "rebase"],
-  ["deps", "rebase"],
-  ["rebase", "review"],
-  ["triage", "plan"],
-  ["plan", "build"],
-  ["build", "review"],
-  ["fix", "build"],
-];
-
-function BotIcon({ id }: { id: string }) {
+function RoleIcon({ id, className }: { id: AgentId; className?: string }) {
+  const c = className ?? "w-3.5 h-3.5";
   switch (id) {
     case "fix":
-      return <Wrench className="w-3.5 h-3.5" />;
+      return <Wrench className={c} />;
     case "deps":
-      return <PackageCheck className="w-3.5 h-3.5" />;
+      return <PackageCheck className={c} />;
     case "rebase":
-      return <GitBranch className="w-3.5 h-3.5" />;
+      return <GitBranch className={c} />;
     case "review":
-      return <ShieldCheck className="w-3.5 h-3.5" />;
-    case "triage":
-      return <FileSearch className="w-3.5 h-3.5" />;
-    case "plan":
-      return <Sparkles className="w-3.5 h-3.5" />;
+      return <ShieldCheck className={c} />;
     default:
-      return <GitPullRequest className="w-3.5 h-3.5" />;
+      return <FileSearch className={c} />;
   }
 }
+
+const STEP_MS = 1150;
+const HOLD_MS = 4200;
 
 export function HiveHeroVisual() {
   const containerRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
-  const graphLayerRef = useRef<HTMLDivElement>(null);
 
-  const [activeId, setActiveId] = useState<string>("fix");
-  const [hovered, setHovered] = useState(false);
+  const [activeId, setActiveId] = useState<AgentId>("fix");
+  const [stage, setStage] = useState<number>(STAGES.length - 1); // SSR shows a completed run
+  const [manual, setManual] = useState(false);
+  const [runKey, setRunKey] = useState(0);
+  const [reduced, setReduced] = useState(false);
 
-  const targetPointer = useRef({ x: 0.5, y: 0.42, active: false });
+  const targetPointer = useRef({ x: 0.5, y: 0.42 });
   const currentPointer = useRef({ x: 0.5, y: 0.42 });
 
-  // Auto-cycle active bot when user is not hovering (respecting reduced motion)
   useEffect(() => {
-    if (hovered) return;
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
-    const timer = window.setInterval(() => {
-      setActiveId((prev) => {
-        const idx = HIVE_NODES.findIndex((n) => n.id === prev);
-        return HIVE_NODES[(idx + 1) % HIVE_NODES.length].id;
-      });
-    }, 3600);
-    return () => window.clearInterval(timer);
-  }, [hovered]);
-
-  // 60fps requestAnimationFrame pointer smoothing for spotlight + subtle parallax
+  // Advance the run one pipeline stage at a time.
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (reduced) {
+      setStage(STAGES.length - 1);
+      return;
+    }
+    if (stage < STAGES.length - 1) {
+      const t = window.setTimeout(() => setStage((s) => s + 1), STEP_MS);
+      return () => window.clearTimeout(t);
+    }
+    if (!manual) {
+      const t = window.setTimeout(() => {
+        setActiveId((prev) => AGENTS[(AGENTS.findIndex((a) => a.id === prev) + 1) % AGENTS.length].id);
+        setStage(0);
+        setRunKey((k) => k + 1);
+      }, HOLD_MS);
+      return () => window.clearTimeout(t);
+    }
+  }, [stage, manual, reduced, activeId, runKey]);
 
+  // Pointer spotlight
+  useEffect(() => {
+    if (reduced) return;
     let rafId = 0;
     const tick = () => {
       const cur = currentPointer.current;
       const tgt = targetPointer.current;
       cur.x += (tgt.x - cur.x) * 0.1;
       cur.y += (tgt.y - cur.y) * 0.1;
-
       if (spotlightRef.current) {
-        const px = (cur.x * 100).toFixed(2);
-        const py = (cur.y * 100).toFixed(2);
-        spotlightRef.current.style.background = `radial-gradient(360px circle at ${px}% ${py}%, rgba(194, 62, 27, 0.22), rgba(247, 245, 240, 0.04) 48%, transparent 72%)`;
+        spotlightRef.current.style.background =
+          "radial-gradient(360px circle at " + (cur.x * 100).toFixed(2) + "% " + (cur.y * 100).toFixed(2) + "%, rgba(194, 62, 27, 0.16), transparent 70%)";
       }
-
-      if (graphLayerRef.current) {
-        const tx = ((cur.x - 0.5) * -10).toFixed(2);
-        const ty = ((cur.y - 0.5) * -8).toFixed(2);
-        graphLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-      }
-
       rafId = window.requestAnimationFrame(tick);
     };
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, []);
+  }, [reduced]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-    targetPointer.current = { x, y, active: true };
+  const startRun = (id: AgentId) => {
+    setActiveId(id);
+    setManual(true);
+    setStage(reduced ? STAGES.length - 1 : 0);
+    setRunKey((k) => k + 1);
   };
 
-  const handlePointerLeave = () => {
-    setHovered(false);
-    targetPointer.current = { x: 0.5, y: 0.42, active: false };
-  };
-
-  const activeNode = HIVE_NODES.find((n) => n.id === activeId) ?? HIVE_NODES[0];
-  const byId = Object.fromEntries(HIVE_NODES.map((n) => [n.id, n]));
+  const agent = AGENTS.find((a) => a.id === activeId) ?? AGENTS[1];
+  const done = stage >= STAGES.length - 1;
+  const visibleLines = agent.lines.filter((l) => l.stage <= stage);
+  const progress = stage / (STAGES.length - 1);
 
   return (
     <div
       ref={containerRef}
-      onPointerMove={handlePointerMove}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={handlePointerLeave}
-      className="hive-card relative rounded-xl border border-panel-line bg-panel text-panel-fg overflow-hidden shadow-[0_24px_60px_-24px_rgba(20,20,19,0.55)] select-none"
-      aria-label="Interactive Live Hive Codebase visualization showing 7 autonomous RepoHive bots"
+      onPointerMove={(e) => {
+        const el = containerRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        targetPointer.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      }}
+      className="hive-card relative rounded-xl border border-panel-line bg-panel text-panel-fg overflow-hidden shadow-[0_24px_60px_-24px_rgba(20,20,19,0.55)]"
+      aria-label="Interactive live-hive console: run RepoHive maintenance commands and watch agents move through the pipeline"
     >
-      {/* Subtle architectural dot grid */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-25"
+        className="pointer-events-none absolute inset-0 opacity-[0.22]"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(247, 245, 240, 0.24) 1px, transparent 1px)",
-          backgroundSize: "20px 20px",
+            "linear-gradient(rgba(247,245,240,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(247,245,240,0.10) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
         }}
       />
+      <div ref={spotlightRef} className="pointer-events-none absolute inset-0" />
 
-      {/* Pointer-tracked vermilion spotlight */}
-      <div
-        ref={spotlightRef}
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-      />
-
-      {/* Top terminal bar */}
-      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-panel-line bg-panel-raised/90 backdrop-blur-xs">
+      {/* Title bar */}
+      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-panel-line bg-panel-raised/90">
         <div className="flex items-center gap-2 text-xs font-mono text-panel-muted whitespace-nowrap shrink-0">
-          <span className="inline-block w-2 h-2 rounded-full bg-accent animate-pulse" />
+          <span className="flex gap-1" aria-hidden="true">
+            <span className="w-2 h-2 rounded-full bg-panel-line" />
+            <span className="w-2 h-2 rounded-full bg-panel-line" />
+            <span className="w-2 h-2 rounded-full bg-panel-line" />
+          </span>
           <span className="text-panel-fg font-medium">live-hive</span>
-          <span className="text-panel-faint">·</span>
-          <span className="hive-wide-only text-panel-faint">monorepo · 142 modules</span>
+          <span className="hidden sm:inline text-panel-faint">·</span>
+          <span className="hidden sm:inline text-panel-faint">acme/monorepo</span>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-mono whitespace-nowrap shrink-0">
-          <span className="px-2 py-0.5 rounded bg-ok/20 text-ok-bright border border-ok/40 whitespace-nowrap">
-            7 bots active
-          </span>
-          <span className="hive-wide-only px-2 py-0.5 rounded bg-panel-raised text-panel-muted border border-panel-line">
-            sandbox: zero-creds
+          <span className={"inline-flex items-center gap-1.5 px-2 py-0.5 rounded border " + (done ? "bg-ok/15 text-ok-bright border-ok/40" : "bg-accent/15 text-panel-fg border-accent/40")}>
+            <span className={"w-1.5 h-1.5 rounded-full " + (done ? "bg-ok-bright" : "bg-accent animate-pulse")} />
+            {done ? "run complete" : "running " + agent.cmd}
           </span>
         </div>
       </div>
 
-      {/* Interactive Codebase Graph Canvas */}
-      <div className="hive-graph relative h-[360px] w-full overflow-hidden">
-        <div
-          ref={graphLayerRef}
-          className="absolute inset-0 will-change-transform"
-        >
-          {/* SVG dependency edges + animated signal pulses */}
-          {(["wide", "compact"] as const).map((layout) => (
-          <svg
-            key={layout}
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className={
-              "absolute inset-0 w-full h-full pointer-events-none " +
-              (layout === "wide" ? "hive-edges-wide" : "hive-edges-compact")
-            }
+      {/* Command pills */}
+      <div className="relative z-10 flex flex-wrap items-center gap-1.5 px-4 pt-3" role="group" aria-label="Run a maintenance command">
+        {AGENTS.map((a) => {
+          const on = a.id === activeId;
+          return (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => startRun(a.id)}
+              aria-pressed={on}
+              className={
+                "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] transition-colors cursor-pointer " +
+                (on
+                  ? "border-accent/70 bg-accent/15 text-panel-fg"
+                  : "border-panel-line bg-panel-raised/70 text-panel-muted hover:text-panel-fg hover:border-panel-faint")
+              }
+            >
+              <RoleIcon id={a.id} className="w-3 h-3" />
+              {a.cmd}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Agent capsules */}
+      <div className="relative z-10 grid grid-cols-2 sm:grid-cols-5 gap-1.5 px-4 pt-3">
+        {AGENTS.map((a) => {
+          const on = a.id === activeId;
+          return (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => startRun(a.id)}
+              aria-pressed={on}
+              className={
+                "hive-agent relative flex flex-col items-center gap-1.5 rounded-lg text-center border px-2 py-1.5 transition-all cursor-pointer min-w-0 " +
+                (on ? "border-panel-faint bg-panel-raised" : "border-panel-line bg-panel-raised/50 hover:bg-panel-raised")
+              }
+              style={{ "--agent-tone": a.tone } as CSSProperties}
+              aria-label={a.role + " agent, target " + a.target}
+            >
+              <span className={"hive-agent-glyph relative flex items-center justify-center w-7 h-7 rounded-md shrink-0 " + (on && !done ? "is-active" : "")}>
+                <RoleIcon id={a.id} />
+              </span>
+              <span className="min-w-0 max-w-full leading-tight">
+                <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-panel-fg">
+                  <span className={"w-1.5 h-1.5 rounded-full shrink-0 " + (on ? (done ? "bg-ok-bright" : "bg-accent animate-pulse") : "bg-panel-faint/60")} />
+                  <span className="truncate">{a.role}</span>
+                </span>
+                <span className="block font-mono text-[10px] text-panel-faint truncate">{on ? a.target : "idle"}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Pipeline */}
+      <div className="relative z-10 px-4 pt-4 pb-1">
+        <div className="relative mx-3 h-9">
+          <div className="absolute left-0 right-0 top-[13px] h-px bg-panel-line" />
+          <div
+            className="absolute left-0 top-[13px] h-px bg-accent transition-[width] duration-700 ease-out"
+            style={{ width: progress * 100 + "%" }}
+          />
+          {STAGES.map((s, i) => {
+            const reached = i <= stage;
+            const current = i === stage && !done;
+            const left = (i / (STAGES.length - 1)) * 100;
+            return (
+              <div key={s} className="absolute top-0 -translate-x-1/2 flex flex-col items-center" style={{ left: left + "%" }}>
+                <span
+                  className={
+                    "flex items-center justify-center w-[26px] h-[26px] rounded-full border font-mono text-[10px] transition-colors " +
+                    (reached ? "border-accent bg-panel text-panel-fg" : "border-panel-line bg-panel text-panel-faint") +
+                    (current ? " shadow-[0_0_0_4px_rgba(194,62,27,0.18)]" : "")
+                  }
+                >
+                  {i < stage || (done && i === stage) ? <Check className="w-3 h-3 text-ok-bright" /> : i + 1}
+                </span>
+              </div>
+            );
+          })}
+          {/* moving agent marker */}
+          <div
+            className="hive-runner absolute top-[-17px] -translate-x-1/2 transition-[left] duration-700 ease-out"
+            style={{ left: progress * 100 + "%" }}
             aria-hidden="true"
           >
-            {EDGES.map(([fromId, toId], idx) => {
-              const a =
-                layout === "wide"
-                  ? byId[fromId]
-                  : { x: byId[fromId].mx, y: byId[fromId].my };
-              const b =
-                layout === "wide"
-                  ? byId[toId]
-                  : { x: byId[toId].mx, y: byId[toId].my };
-              const isHighlighted = fromId === activeId || toId === activeId;
-              return (
-                <g key={fromId + "-" + toId}>
-                  <line
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke={isHighlighted ? "#c23e1b" : "rgba(247,245,240,0.16)"}
-                    strokeWidth={isHighlighted ? "0.45" : "0.25"}
-                    strokeDasharray={isHighlighted ? "none" : "1.2 1.2"}
-                  />
-                  {isHighlighted && (
-                    <circle r="0.9" fill="#f7f5f0">
-                      <animateMotion
-                        dur={String(1.8 + (idx % 3) * 0.4) + "s"}
-                        repeatCount="indefinite"
-                        path={`M ${a.x} ${a.y} L ${b.x} ${b.y}`}
-                      />
-                    </circle>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-          ))}
-
-          {/* Codebase module + bot nodes */}
-          {HIVE_NODES.map((node) => {
-            const isSelected = node.id === activeId;
+            <span className="flex items-center justify-center w-5 h-5 rounded-[5px] border border-accent bg-panel-raised text-panel-fg" style={{ color: agent.tone }}>
+              <RoleIcon id={agent.id} className="w-3 h-3" />
+            </span>
+          </div>
+        </div>
+        <div className="relative mx-3 h-4 mt-1">
+          {STAGES.map((s, i) => {
+            const left = (i / (STAGES.length - 1)) * 100;
+            const align = i === 0 ? "translate-x-0 -ml-[13px]" : i === STAGES.length - 1 ? "-translate-x-full ml-[13px]" : "-translate-x-1/2";
             return (
-              <button
-                key={node.id}
-                type="button"
-                onMouseEnter={() => setActiveId(node.id)}
-                onFocus={() => setActiveId(node.id)}
-                onClick={() => setActiveId(node.id)}
-                style={
-                  {
-                    "--hive-x": `${node.x}%`,
-                    "--hive-y": `${node.y}%`,
-                    "--hive-mx": `${node.mx}%`,
-                    "--hive-my": `${node.my}%`,
-                  } as CSSProperties
-                }
-                className={
-                  "hive-node group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-left transition-all duration-200 cursor-pointer " +
-                  (isSelected
-                    ? "z-20 bg-panel-raised border-accent shadow-[0_0_0_3px_rgba(194,62,27,0.22)] scale-105"
-                    : "z-10 bg-panel-raised/95 border-panel-line hover:border-panel-faint hover:scale-105")
-                }
-                aria-label={`${node.bot} working on ${node.module}`}
+              <span
+                key={s}
+                className={"absolute top-0 font-mono text-[9.5px] sm:text-[10px] whitespace-nowrap " + align + " " + (i <= stage ? "text-panel-muted" : "text-panel-faint/70")}
+                style={{ left: left + "%" }}
               >
-                <span
-                  className="flex items-center justify-center w-6 h-6 rounded-md shrink-0 text-panel-fg"
-                  style={{
-                    backgroundColor: isSelected ? node.accent : "#2a2926",
-                  }}
-                >
-                  <BotIcon id={node.id} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-mono text-[11px] font-semibold leading-tight text-panel-fg whitespace-nowrap">
-                    {node.bot}
-                  </span>
-                  <span className="hive-module font-mono text-[10px] leading-tight text-panel-faint whitespace-nowrap">
-                    {node.module}
-                  </span>
-                </span>
-              </button>
+                {i === STAGES.length - 1 ? (<><span className="sm:hidden">PR</span><span className="hidden sm:inline">{s}</span></>) : s}
+              </span>
             );
           })}
         </div>
       </div>
 
-      {/* Live inspection footer: every bot panel is stacked in one grid cell so the
-          card height equals the tallest panel and switching bots never shifts the page */}
-      <div className="relative z-10 grid border-t border-panel-line bg-panel/95">
-        {HIVE_NODES.map((node) => {
-          const isActive = node.id === activeNode.id;
-          return (
+      {/* Run log */}
+      <div className="relative z-10 mx-4 mt-3 mb-3 rounded-lg border border-panel-line bg-panel-raised/70">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-panel-line font-mono text-[10.5px] text-panel-faint">
+          <span className="truncate">
+            run · {agent.role} · {agent.target}
+            {agent.branch !== "—" ? " · " + agent.branch : ""}
+          </span>
+          <button
+            type="button"
+            onClick={() => startRun(agent.id)}
+            className="inline-flex items-center gap-1 text-panel-muted hover:text-panel-fg cursor-pointer shrink-0"
+            aria-label={"Replay " + agent.cmd}
+          >
+            <RotateCcw className="w-3 h-3" />
+            replay
+          </button>
+        </div>
+        <div className="px-3 py-2 font-mono text-[10.5px] sm:text-[11px] leading-[1.65] h-[150px] overflow-hidden" aria-live="polite">
+          {visibleLines.map((l, i) => (
             <div
-              key={node.id}
-              aria-hidden={!isActive}
+              key={runKey + "-" + i}
               className={
-                "col-start-1 row-start-1 transition-opacity duration-200 " +
-                (isActive ? "visible opacity-100" : "invisible opacity-0 pointer-events-none")
+                "hive-log-line whitespace-pre-wrap break-words " +
+                (l.kind === "cmd" ? "text-panel-fg" : l.kind === "ok" ? "text-ok-bright" : l.kind === "gate" ? "text-[#f0b35a]" : "text-panel-muted")
               }
             >
-        <div className="px-4 py-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-2 min-w-0 max-w-full">
-              <span
-                className="inline-block w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: node.accent }}
-              />
-              <span className="font-mono text-xs font-semibold text-panel-fg whitespace-nowrap shrink-0">
-                {node.bot}
-              </span>
-              <span className="text-panel-faint">·</span>
-              <span className="font-mono text-xs text-panel-muted break-words min-w-0">
-                {node.file.split("/").map((part, i, arr) => (
-                  <span key={i}>
-                    {i > 0 && "/"}
-                    {i > 0 && <wbr />}
-                    {part}
-                  </span>
-                ))}
-              </span>
+              {l.kind === "ok" && !l.text.trim().endsWith("✓") ? "✓ " : l.kind === "gate" ? "◆ " : l.kind === "info" ? "› " : ""}
+              {l.text}
             </div>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <span className="px-1.5 py-0.5 rounded bg-panel-raised text-panel-fg border border-panel-line">
-                {node.diff}
-              </span>
-              <span className="inline-flex items-center gap-1 text-ok-bright">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                {node.status}
-              </span>
-            </div>
-          </div>
-
-          <p className="text-xs text-panel-muted mb-2">{node.action}</p>
-
-          <div className="rounded-md bg-panel border border-panel-line px-3 py-2 font-mono text-[10.5px] sm:text-[11px] leading-relaxed overflow-x-auto">
-            {node.snippet.map((line, i) => {
-              const color = line.startsWith("+")
-                ? "text-ok-bright"
-                : line.startsWith("-")
-                  ? "text-[#fca5a5]"
-                  : "text-panel-muted";
-              return (
-                <div key={i} className={color + " whitespace-pre-wrap break-words"}>
-                  {line}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-2.5 flex items-start justify-between gap-3 text-[11px] font-mono text-panel-faint">
-            <span className="min-w-0">
-              <span className="hidden sm:inline">Hover or click any bot to inspect live sandbox activity</span>
-              <span className="sm:hidden">Tap any bot to inspect live sandbox activity</span>
-            </span>
-            <span className="text-panel-muted whitespace-nowrap shrink-0">{node.pr}</span>
-          </div>
+          ))}
+          {!done && <div className="text-panel-faint"><span className="inline-block w-[6px] h-[11px] align-[-1px] bg-panel-faint animate-pulse" /></div>}
         </div>
-            </div>
-          );
-        })}
+      </div>
+
+      {/* Footer status */}
+      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-2.5 border-t border-panel-line bg-panel/95 font-mono text-[11px]">
+        <span className="inline-flex items-center gap-1.5 min-w-0 text-panel-muted">
+          {done ? <CheckCircle2 className="w-3.5 h-3.5 text-ok-bright shrink-0" /> : <GitPullRequest className="w-3.5 h-3.5 text-panel-faint shrink-0" />}
+          <span className="truncate">{done ? agent.result : STAGES[stage] + " · in progress"}</span>
+        </span>
+        <span className="text-panel-faint whitespace-nowrap shrink-0">{done ? agent.pr : agent.cmd}</span>
       </div>
     </div>
   );
