@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check, Lock, Terminal } from "lucide-react";
 import { PublicHeader } from "@/components/PublicHeader";
-import { HomepageSessionRedirect } from "@/components/HomepageSessionRedirect";
 import { PublicFooter } from "@/components/PublicFooter";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { AgentShowcase } from "@/components/AgentShowcase";
@@ -203,7 +202,6 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <HomepageSessionRedirect />
       <PublicHeader />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
