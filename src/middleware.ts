@@ -52,10 +52,12 @@ export async function middleware(request: NextRequest) {
   if (pathname === "/") {
     const path = homepageReturnPath(search);
     // ?redirect=false keeps the public homepage without any session lookup.
-    if (path === null || !request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
-    if (await hasWorkspaceSession(request)) {
+    if (path !== null && request.cookies.has(SESSION_COOKIE) && await hasWorkspaceSession(request)) {
       return noStore(NextResponse.redirect(PLATFORM_URL + path, 307));
     }
+    // The homepage answer depends on the session cookie, so neither browsers nor
+    // shared caches may reuse an anonymous 200 for a later signed-in visit.
+    return noStore(NextResponse.next());
   }
   return NextResponse.next();
 }
