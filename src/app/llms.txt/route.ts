@@ -17,7 +17,19 @@ RepoHive is open source under the MIT license. It runs in two modes:
 - RepoHive Cloud: hosted by RepoHive. Sign up, install the RepoHive GitHub App, and add your own LLM key.
 - Self-Hosted: the same stack on your own Linux server with Docker Compose. Free under MIT.
 
-Every plan is bring-your-own-key (BYOK): OpenAI, Anthropic, or OpenRouter. RepoHive does not provide a managed LLM.
+Every plan is bring-your-own-key (BYOK): OpenAI, Anthropic, or OpenRouter. RepoHive does not supply LLM usage.
+
+## Operations and governance
+
+- Rollbacks: every GitHub write records a receipt, and 1-click rollback supports three strategies: close_pr_delete_branch (close an unmerged bot PR and delete its branch), revert_merged_pr (open a revert PR for a merged change), and restore_policy (restore the previous .agents/policy.json snapshot).
+- Controls: global kill switch, per-repository pause, and a human approval queue for held writes.
+- Live logs and webhook replay: continuous Server-Sent Events log streaming and 1-click replay of stored GitHub webhook deliveries.
+- Team RBAC: workspace members with owner, maintainer, or viewer roles, invited through copyable invite links.
+- Slack and Discord incident alerts for run failures, approval waits, rollbacks, and kill-switch toggles.
+- Scheduled maintenance runs: cron schedules with timezones and manual Run Now.
+- Per-tenant custom sandbox runners: Docker, AWS ECS, or E2B configured per workspace.
+- SAML 2.0 SSO and SCIM v2 provisioning, with Sign in with SSO on the console login page.
+- Accounts: email or GitHub sign-in and self-service password reset.
 
 ## Pages
 
