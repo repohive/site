@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Terms of Service",
+  title: "RepoHive Terms of Service: Cloud Plans & Self-Hosted",
+  absoluteTitle: true,
   description:
-    "Terms governing hosted RepoHive Cloud plans and the open-source MIT-licensed RepoHive Self-Hosted distribution.",
+    "Terms governing hosted RepoHive Cloud plans, sandbox usage quotas, acceptable use, and the open-source MIT-licensed RepoHive Self-Hosted distribution.",
   path: "/terms",
 });
 
@@ -14,6 +15,10 @@ import { PublicFooter } from "@/components/PublicFooter";
 export default function TermsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd("Terms of Service", "/terms")) }}
+      />
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 mx-auto max-w-3xl px-6 py-16 space-y-8">
         <header className="space-y-2 border-b border-line pb-6">

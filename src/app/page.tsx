@@ -7,6 +7,7 @@ import { AgentShowcase } from "@/components/AgentShowcase";
 import { HiveHeroVisual } from "@/components/HiveHeroVisual";
 import { HeroMeshBackground } from "@/components/HeroMeshBackground";
 import { DOCS_URL, PLATFORM_URL, SITE_URL } from "@/lib/urls";
+import { ORGANIZATION_ID, WEBSITE_ID, jsonLdScript } from "@/lib/seo";
 
 const HOW_IT_WORKS = [
   {
@@ -99,6 +100,22 @@ const COMPARISON = [
 
 const FAQS = [
   {
+    q: "What is RepoHive?",
+    a: "RepoHive is a GitHub maintenance bot platform. Seven bots (triage, fix, review, rebase, bump deps, plan, and build) triage issues, fix bugs, review pull requests, rebase stale branches, and update dependencies. Each bot runs in a zero-credential sandbox, and every change lands as a pull request or comment for you to review. You can use RepoHive Cloud or self-host the MIT-licensed stack.",
+  },
+  {
+    q: "How is RepoHive different from Dependabot or Renovate?",
+    a: "Dependabot and Renovate focus on dependency update pull requests. RepoHive includes a Bump Deps bot for dependency updates, and adds bots that triage issues, fix bugs, review pull requests, rebase stale branches, and turn approved plans into code. RepoHive bots run in sandboxes with no credentials, and GitHub writes go through a policy-checked Write Gate.",
+  },
+  {
+    q: "Can I self-host RepoHive for free?",
+    a: "Yes. RepoHive Self-Hosted is free under the MIT license. You run the full stack, including the console, on your own Linux server with Docker Compose, and your code and keys stay on your infrastructure.",
+  },
+  {
+    q: "Do RepoHive bots have direct GitHub write access?",
+    a: "No. The read-only clone token is deleted before the bot loop starts, so there are no GitHub tokens inside the sandbox. Bots return a typed report and patch, and only the trusted control plane writes to GitHub through the Write Gate, which scans diffs for leaked secrets and checks scope limits first.",
+  },
+  {
     q: "What is the difference between RepoHive Cloud and Self-Hosted?",
     a: "They run the same bots, sandboxes, and policy engine. On RepoHive Cloud we host everything and you sign in at platform.repohive.stashdev.com. Self-Hosted runs the same MIT-licensed stack, including the console, on your own server.",
   },
@@ -127,35 +144,29 @@ const FAQS = [
 const JSON_LD = [
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "RepoHive",
-    url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
-    sameAs: ["https://github.com/repohive"],
-  },
-  {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#software`,
     name: "RepoHive",
     applicationCategory: "DeveloperApplication",
-    operatingSystem: "GitHub / Docker",
+    operatingSystem: "Linux, Cloud",
     url: SITE_URL,
     description:
-      "Autonomous multi-bot engineering maintenance platform with 7 specialized bots operating inside zero-credential sandboxes.",
+      "GitHub maintenance bots that triage issues, fix bugs, review pull requests, rebase branches, and update dependencies inside zero-credential sandboxes.",
+    license: "https://opensource.org/license/mit",
+    isAccessibleForFree: true,
+    publisher: { "@id": ORGANIZATION_ID },
+    softwareHelp: {
+      "@type": "CreativeWork",
+      url: DOCS_URL,
+    },
+    downloadUrl: "https://github.com/repohive/core",
     offers: [
       {
         "@type": "Offer",
-        name: "Self-Hosted (Community, MIT)",
+        name: "RepoHive Cloud Free",
         price: "0",
         priceCurrency: "USD",
-        url: DOCS_URL + "/self-hosting",
-      },
-      {
-        "@type": "Offer",
-        name: "RepoHive Cloud Free (BYOK)",
-        price: "0",
-        priceCurrency: "USD",
-        url: PLATFORM_URL + "/signup?plan=free",
+        url: SITE_URL + "/pricing",
       },
       {
         "@type": "Offer",
@@ -163,6 +174,12 @@ const JSON_LD = [
         price: "29",
         priceCurrency: "USD",
         url: SITE_URL + "/pricing",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: "29",
+          priceCurrency: "USD",
+          billingDuration: "P1M",
+        },
       },
       {
         "@type": "Offer",
@@ -170,20 +187,27 @@ const JSON_LD = [
         price: "99",
         priceCurrency: "USD",
         url: SITE_URL + "/pricing",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: "99",
+          priceCurrency: "USD",
+          billingDuration: "P1M",
+        },
+      },
+      {
+        "@type": "Offer",
+        name: "Self-Hosted (MIT)",
+        price: "0",
+        priceCurrency: "USD",
+        url: DOCS_URL + "/self-hosting",
       },
     ],
   },
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "RepoHive",
-    url: SITE_URL,
-    description:
-      "Maintenance bots for GitHub repositories, available on RepoHive Cloud or as a free MIT-licensed self-hosted deployment.",
-  },
-  {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${SITE_URL}/#faq`,
+    isPartOf: { "@id": WEBSITE_ID },
     mainEntity: FAQS.map((item) => ({
       "@type": "Question",
       name: item.q,
@@ -200,7 +224,7 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-paper text-ink">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(JSON_LD) }}
       />
       <PublicHeader />
 
@@ -427,7 +451,7 @@ export default function HomePage() {
                 Frequently Asked Questions
               </div>
               <h2 className="font-display text-4xl tracking-tight text-ink">
-                How teams adopt RepoHive safely.
+                RepoHive questions, answered.
               </h2>
             </div>
 

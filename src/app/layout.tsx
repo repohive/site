@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/urls";
+import { jsonLdScript, siteGraphJsonLd } from "@/lib/seo";
 import { ToastScope } from "@/components/ToastScope";
 
 const instrumentSerif = Instrument_Serif({
@@ -29,11 +30,11 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "RepoHive — GitHub Maintenance Bots for Issues, PRs & Dependencies",
+    default: "RepoHive — GitHub Maintenance Bots for Issues & PRs",
     template: "%s | RepoHive",
   },
   description:
-    "RepoHive puts 7 maintenance bots on your GitHub repos to triage issues, fix bugs, review PRs, rebase branches, and update dependencies. Use RepoHive Cloud or self-host free.",
+    "RepoHive runs 7 maintenance bots on your GitHub repos to triage issues, fix bugs, review PRs, rebase branches, and update dependencies. Use Cloud or self-host free.",
   alternates: {
     canonical: "/",
   },
@@ -42,13 +43,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "RepoHive",
-    title: "RepoHive — GitHub Maintenance Bots for Issues, PRs & Dependencies",
+    title: "RepoHive — GitHub Maintenance Bots for Issues & PRs",
     description:
       "Maintenance bots that triage issues, fix bugs, review PRs, rebase branches, and update dependencies in zero-credential sandboxes. Use RepoHive Cloud or self-host free.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "RepoHive — GitHub Maintenance Bots for Issues, PRs & Dependencies",
+    title: "RepoHive — GitHub Maintenance Bots for Issues & PRs",
     description:
       "Maintenance bots that triage issues, fix bugs, review PRs, rebase branches, and update dependencies in zero-credential sandboxes. Use RepoHive Cloud or self-host free.",
   },
@@ -75,6 +76,10 @@ export default function RootLayout({
             __html:
               "(function(){var p;try{p=localStorage.getItem('repohive-theme');}catch(_){}if(p!=='dark'&&p!=='light')p='system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.setAttribute('data-theme',d?'dark':'light');e.setAttribute('data-theme-pref',p);})();",
           }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(siteGraphJsonLd()) }}
         />
       </head>
       <body className="antialiased">

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { PricingClient } from "@/components/PricingClient";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Pricing: Self-Hosted Free, Cloud Free, Pro $29 & Team $99",
+  title: "RepoHive Pricing: Self-Hosted Free, Cloud Pro & Team",
+  absoluteTitle: true,
   description:
     "RepoHive pricing: self-host the MIT-licensed core free, or use RepoHive Cloud Free with your own LLM key (BYOK), Pro at $29/mo, Team at $99/mo, or Enterprise.",
   path: "/pricing",
@@ -14,6 +15,10 @@ export const metadata: Metadata = pageMetadata({
 export default function PricingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd("Pricing", "/pricing")) }}
+      />
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-6xl mx-auto w-full px-5 sm:px-8 py-16 sm:py-24 space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-4">

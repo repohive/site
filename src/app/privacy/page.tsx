@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Privacy Policy",
+  title: "RepoHive Privacy Policy: Data, BYOK Keys & Telemetry",
+  absoluteTitle: true,
   description:
-    "How RepoHive handles GitHub repository metadata, encrypted bring-your-own-key (BYOK) LLM credentials, and telemetry on RepoHive Cloud and Self-Hosted.",
+    "How RepoHive handles GitHub repository metadata, encrypted bring-your-own-key (BYOK) LLM credentials, and telemetry on RepoHive Cloud and Self-Hosted deployments.",
   path: "/privacy",
 });
 
@@ -14,6 +15,10 @@ import { PublicFooter } from "@/components/PublicFooter";
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd("Privacy Policy", "/privacy")) }}
+      />
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 mx-auto max-w-3xl px-6 py-16 space-y-8">
         <header className="space-y-2 border-b border-line pb-6">

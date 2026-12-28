@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "About RepoHive: Sandboxed GitHub Maintenance Bots",
@@ -16,6 +16,10 @@ import { PublicFooter } from "@/components/PublicFooter";
 export default function AboutPage() {
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd("About", "/about")) }}
+      />
       <PublicHeader />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
